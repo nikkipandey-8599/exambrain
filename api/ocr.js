@@ -4,15 +4,11 @@
 
 import { guard } from './_auth.js'
 
-const MAX_BASE64_CHARS = 6 * 1024 * 1024 // ~4.5MB image; Vercel's request body limit is 4.5MB anyway
+const MAX_BASE64_CHARS = 4 * 1024 * 1024 // Leave room for JSON overhead in the request body
 const TIMEOUT_MS = 25000
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' })
-
-  // Must be signed in and within rate limits (sends its own error response)
-  const caller = await guard(req, res)
-  if (!caller) return
 
   const apiKey = process.env.GROQ_API_KEY
   if (!apiKey) return res.status(500).json({ error: 'OCR is not configured on the server' })
@@ -27,6 +23,10 @@ export default async function handler(req, res) {
   if (typeof mimeType !== 'string' || !/^image\/(png|jpe?g|webp|gif)$/i.test(mimeType)) {
     return res.status(400).json({ error: 'Unsupported image type' })
   }
+
+  // Must be signed in and within rate limits (sends its own error response)
+  const caller = await guard(req, res)
+  if (!caller) return
 
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS)

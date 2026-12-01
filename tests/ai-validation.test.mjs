@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { validExam, validGrade } from '../src/utils/aiValidation.js'
 
 function exam() {
-  return {topic:'Java',summary:'Basics',quiz:Array.from({length:20},(_,i)=>({id:'q'+i,question:'Question?',options:['A','B','C','D'],answer:'A',explanation:'Reason',difficulty:i<6?'easy':i<14?'medium':'hard',subtopic:'Basics'})),shortAnswer:Array.from({length:7},(_,i)=>({id:'sa'+i,question:'Explain',modelAnswer:'Explanation',keyPoints:['Point'],difficulty:'medium',subtopic:'Basics'})),flashcards:Array.from({length:5},(_,i)=>({id:'fc'+i,front:'Term',back:'Definition',subtopic:'Basics'}))}
+  return {topic:'Java',summary:'Basics',quiz:Array.from({length:20},(_,i)=>({id:'q'+i,question:'Question?',options:['A','B','C','D'],answer:'A',explanation:'Reason',difficulty:i<6?'easy':i<14?'medium':'hard',subtopic:'Basics'})),shortAnswer:Array.from({length:7},(_,i)=>({id:'sa'+i,question:'Explain',modelAnswer:'Explanation',keyPoints:['Point'],difficulty:'medium',subtopic:'Basics'})),flashcards:Array.from({length:20},(_,i)=>({id:'fc'+i,front:'Term',back:'Definition',subtopic:'Basics'}))}
 }
 test('valid exam is accepted',()=>assert.equal(validExam(exam()),true))
 test('invalid option answer rejected',()=>{const v=exam();v.quiz[0].answer='E';assert.equal(validExam(v),false)})

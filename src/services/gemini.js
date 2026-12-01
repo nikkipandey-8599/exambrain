@@ -4,7 +4,7 @@ import { authHeaders } from '../utils/authHeader'
 const AI_URL = '/api/generate'
 
 // ── AI call ───────────────────────────────────────────
-// Provider fallback (OpenRouter → NVIDIA → Gemini → Groq) happens server-side
+// Provider fallback (OpenRouter → Gemini → Groq) happens server-side
 // in api/generate.js, so the browser only ever makes one request.
 // Errors carry `status` (401 signed out, 429 rate limited, 503/502 AI unavailable, 0 network)
 // and a user-friendly `message` written by the server.
@@ -14,12 +14,24 @@ function aiError(message, status) {
   return err
 }
 
+const inFlight = new Map()
+
 async function callAI(prompt, maxTokens = 8192) {
+  const headers = await authHeaders()
+  const token = headers.Authorization || headers.authorization || ''
+  const key = JSON.stringify([token, prompt, maxTokens])
+  if (inFlight.has(key)) return inFlight.get(key)
+  const task = requestAI(prompt, maxTokens, headers)
+  inFlight.set(key, task)
+  try { return await task } finally { inFlight.delete(key) }
+}
+
+async function requestAI(prompt, maxTokens, headers) {
   let res
   try {
     res = await fetch(AI_URL, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', ...(await authHeaders()) },
+      headers: { 'Content-Type': 'application/json', ...headers },
       body: JSON.stringify({
         messages: [{ role: 'user', content: prompt }],
         temperature: 0.3,
@@ -51,7 +63,7 @@ async function callAI(prompt, maxTokens = 8192) {
   }
 
   const content = data?.choices?.[0]?.message?.content
-  if (!content) throw new Error('Empty response from AI')
+  if (typeof content !== 'string' || !content.trim()) throw new Error('Empty response from AI')
   return content
 }
 

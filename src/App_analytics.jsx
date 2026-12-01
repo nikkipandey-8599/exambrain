@@ -102,20 +102,21 @@ function AppContent() {
   }
 
   return (
-    <div style={{ maxWidth: 540, margin: '0 auto', position: 'relative', minHeight: '100dvh', background: 'var(--bg)' }}>
+    <div className="app-shell">
       <ToastProvider />
 
       {showAuth && <Auth onBack={() => {}} mandatory={true} />}
 
       {user && (
-        <div key={user.id}>
-          <Header
+        <div key={user.id} className="study-shell">
+          <div className="study-header"><Header
             streak={streak}
             onGoHome={() => setView('landing')}
             user={user}
             onSignOut={signOut}
             onShowAuth={() => setShowAuth(true)}
-          />
+          /></div>
+          <div className="study-content">
           <InstallBanner />
           <BadgeToast badge={newBadge} />
           {showOnboarding && <Onboarding onDone={() => setShowOnboarding(false)} />}
@@ -134,6 +135,7 @@ function AppContent() {
               </Suspense></AppErrorBoundary>
             </div>
           </main>
+          </div>
 
           <BottomNav   screen={screen}   setScreen={navigate}   unseenReplies={unseenReplies}   user={user} />
         </div>

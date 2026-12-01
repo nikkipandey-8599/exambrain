@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Cloud, CloudOff, Check, AlertCircle } from 'lucide-react'
-import { cloudSaveSession, cloudSaveResults, cloudGetSessions } from '../services/supabase'
+import { cloudSaveSession, cloudSaveResults } from '../services/supabase'
 import { getAllSessions, getResultsBySession } from '../services/db'
 import { showToast } from './Toast'
 
@@ -13,12 +13,10 @@ export default function SyncBanner({ user, onMigrate }) {
     setSyncing(true)
     try {
       const localSessions = await getAllSessions(user.id)
-      const cloudSessions = await cloudGetSessions(user.id)
-      const cloudIds = new Set(cloudSessions.map(s => s.local_id))
 
       let count = 0
       for (const session of localSessions) {
-        if (!cloudIds.has(String(session.id))) {
+        if (session.examContent && typeof session.id === 'string') {
           await cloudSaveSession(user.id, session.id, session)
           const results = await getResultsBySession(user.id, session.id)
           if (results.length > 0) {

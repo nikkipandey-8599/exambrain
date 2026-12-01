@@ -70,7 +70,7 @@ const useExamStore = create((set, get) => ({
   nextCard: () => set(state => {
     const cards = state.shuffledCards || state.examContent?.flashcards || []
     return {
-      currentCardIndex: (state.currentCardIndex + 1) % cards.length,
+      currentCardIndex: cards.length ? (state.currentCardIndex + 1) % cards.length : 0,
       isCardFlipped: false
     }
   }),
@@ -78,7 +78,7 @@ const useExamStore = create((set, get) => ({
   prevCard: () => set(state => {
     const cards = state.shuffledCards || state.examContent?.flashcards || []
     return {
-      currentCardIndex: (state.currentCardIndex - 1 + cards.length) % cards.length,
+      currentCardIndex: cards.length ? (state.currentCardIndex - 1 + cards.length) % cards.length : 0,
       isCardFlipped: false
     }
   }),

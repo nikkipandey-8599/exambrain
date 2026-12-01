@@ -25,7 +25,7 @@ function getDB(userId) {
 
 export async function saveSession(userId, data) {
   const db = await getDB(userId)
-  return db.add('sessions', { ...data, createdAt: new Date().toISOString() })
+  return db.add('sessions', { ...data, id: crypto.randomUUID(), createdAt: new Date().toISOString() })
 }
 export async function updateSession(userId, id, data) {
   const db = await getDB(userId)

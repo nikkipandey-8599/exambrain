@@ -12,7 +12,7 @@ export default function SyncBanner({ user, onMigrate }) {
     if (!user || syncing) return
     setSyncing(true)
     try {
-      const localSessions = await getAllSessions()
+      const localSessions = await getAllSessions(user.id)
       const cloudSessions = await cloudGetSessions(user.id)
       const cloudIds = new Set(cloudSessions.map(s => s.local_id))
 
@@ -20,9 +20,9 @@ export default function SyncBanner({ user, onMigrate }) {
       for (const session of localSessions) {
         if (!cloudIds.has(String(session.id))) {
           await cloudSaveSession(user.id, session.id, session)
-          const results = await getResultsBySession(session.id)
+          const results = await getResultsBySession(user.id, session.id)
           if (results.length > 0) {
-            await cloudSaveResults(user.id, session.id, results[0].answers)
+            await cloudSaveResults(user.id, session.id, results[results.length - 1].answers)
           }
           count++
         }

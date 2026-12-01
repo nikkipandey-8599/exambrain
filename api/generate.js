@@ -15,9 +15,8 @@ const TOTAL_BUDGET_MS = Math.min(
   110000
 )
 
-// Start the next provider sooner if the current one is slow.
-const STAGGER_MS = Number(process.env.AI_STAGGER_MS) || 8000
-const STAGGER_SMALL_MS = 4000
+// Sequential fallback avoids spending multiple provider quotas at once.
+const ATTEMPT_MS = 30000
 
 const MAX_PROMPT_CHARS = 60000
 const MIN_OUTPUT_TOKENS = 1024
@@ -28,24 +27,17 @@ const csv = (value, fallback) =>
     .map(s => s.trim())
     .filter(Boolean)
 
-const sleep = (ms, signal) =>
-  new Promise((resolve, reject) => {
-    const abort = () => {
-      clearTimeout(timer)
-      const error = new Error('aborted')
-      error.name = 'AbortError'
-      reject(error)
-    }
-
-    if (signal?.aborted) return abort()
-
-    const timer = setTimeout(() => {
-      signal?.removeEventListener('abort', abort)
-      resolve()
-    }, ms)
-
-    signal?.addEventListener('abort', abort, { once: true })
-  })
+// Warm-instance cooldowns; not a distributed quota counter.
+const cooldowns = new Map()
+function providerError(response) {
+  const error = new Error('Provider HTTP ' + response.status)
+  error.status = response.status
+  const raw = response.headers.get('retry-after')
+  const seconds = Number(raw)
+  const delay = raw && Number.isFinite(seconds) ? seconds * 1000 : Date.parse(raw || '') - Date.now()
+  error.retryMs = Number.isFinite(delay) && delay > 0 ? delay : 60000
+  return error
+}
 
 // ─────────────────────────────────────────────────────
 // PROVIDERS
@@ -168,10 +160,7 @@ async function openAICompatible({
   }
 
   if (!response.ok) {
-    const body = await response.text().catch(() => '')
-    throw new Error(
-      `HTTP ${response.status} ${body.slice(0, 250)}`
-    )
+    throw providerError(response)
   }
 
   const data = await response.json()
@@ -258,16 +247,9 @@ async function geminiNative({
 
   let response = await send()
 
-  if (response.status === 503) {
-    await sleep(1500, signal)
-    response = await send()
-  }
 
   if (!response.ok) {
-    const body = await response.text().catch(() => '')
-    throw new Error(
-      `HTTP ${response.status} ${body.slice(0, 250)}`
-    )
+    throw providerError(response)
   }
 
   const data = await response.json()
@@ -417,118 +399,32 @@ async function runAttempt(
 // STAGGERED PROVIDER FALLBACK
 // ─────────────────────────────────────────────────────
 
-function raceAttempts(
-  attempts,
-  request,
-  { staggerMs, deadlineAt }
-) {
-  return new Promise(resolve => {
-    const failures = []
-    const controllers = []
-    const running = new Set()
-
-    let nextIndex = 0
-    let finished = false
-    let staggerTimer = null
-
-    const deadlineTimer = setTimeout(
-      () => finish(null),
-      Math.max(deadlineAt - Date.now(), 0)
-    )
-
-    function finish(winner) {
-      if (finished) return
-      finished = true
-
-      clearTimeout(staggerTimer)
-      clearTimeout(deadlineTimer)
-
-      if (!winner) {
-        for (const label of running) {
-          failures.push(
-            `${label}: no answer before the time limit`
-          )
-        }
+async function raceAttempts(attempts, request, { deadlineAt }) {
+  const failures = []
+  for (const attempt of attempts) {
+    const now = Date.now()
+    if (deadlineAt - now < 1000) break
+    const label = attempt.name + '/' + attempt.model
+    if ((cooldowns.get(attempt.name) || 0) > now ||
+        (cooldowns.get(label) || 0) > now) continue
+    const controller = new AbortController()
+    const timer = setTimeout(() => controller.abort(), Math.min(ATTEMPT_MS, deadlineAt - now))
+    try {
+      const content = await runAttempt(attempt, request, controller.signal)
+      return { winner: { ...attempt, content }, failures }
+    } catch (error) {
+      const status = error.status
+      if ([401, 402, 403, 429].includes(status)) {
+        cooldowns.set(attempt.name, Date.now() + Math.min(86400000, Math.max(60000, error.retryMs || 0)))
+      } else if (status === 404 || status === 400 || status === 422) {
+        cooldowns.set(label, Date.now() + 300000)
       }
-
-      for (const controller of controllers) {
-        controller.abort()
-      }
-
-      resolve({ winner, failures })
+      failures.push(label + ': ' + (status || error.name || 'failed'))
+    } finally {
+      clearTimeout(timer)
     }
-
-    function launchNext() {
-      clearTimeout(staggerTimer)
-
-      if (finished) return
-
-      if (nextIndex >= attempts.length) {
-        if (running.size === 0) {
-          finish(null)
-        }
-        return
-      }
-
-      const attempt = attempts[nextIndex++]
-      const label = `${attempt.name}/${attempt.model}`
-      const controller = new AbortController()
-
-      controllers.push(controller)
-      running.add(label)
-
-      console.log(
-        '[ExamBrain] Trying AI provider:',
-        attempt.name,
-        attempt.model
-      )
-
-      runAttempt(
-        attempt,
-        request,
-        controller.signal
-      ).then(
-        content => {
-          running.delete(label)
-          finish({
-            ...attempt,
-            content
-          })
-        },
-
-        error => {
-          running.delete(label)
-
-          if (finished) return
-
-          const reason =
-            error.message || String(error)
-
-          failures.push(`${label}: ${reason}`)
-
-          console.warn(
-            '[ExamBrain] AI attempt failed:',
-            attempt.name,
-            attempt.model,
-            reason
-          )
-
-          if (running.size === 0) {
-            launchNext()
-          }
-        }
-      )
-
-      if (nextIndex < attempts.length) {
-        staggerTimer = setTimeout(
-          launchNext,
-          staggerMs
-        )
-      }
-    }
-
-    launchNext()
-  })
+  }
+  return { winner: null, failures }
 }
 
 // ─────────────────────────────────────────────────────
@@ -546,20 +442,13 @@ export default async function handler(req, res) {
     })
   }
 
-  // Keep authentication and rate limiting enabled.
-  const caller = await guard(req, res)
-
-  if (!caller) {
-    return
-  }
-
   const body = req.body || {}
 
   const messages = Array.isArray(body.messages)
     ? body.messages
     : []
 
-  if (!messages.length) {
+  if (!messages.length || messages.length > 32 || messages.some(m => !m || typeof m.content !== 'string' || !m.content.trim())) {
     return res.status(400).json({
       error: {
         message: 'messages is required'
@@ -593,7 +482,7 @@ export default async function handler(req, res) {
     })),
 
     temperature: Math.min(
-      Math.max(Number(body.temperature ?? 0.3), 0),
+      Math.max(Number.isFinite(Number(body.temperature)) ? Number(body.temperature) : 0.3, 0),
       1
     ),
 
@@ -622,15 +511,13 @@ export default async function handler(req, res) {
     })
   }
 
+  const caller = await guard(req, res)
+  if (!caller) return
+
   const { winner, failures } = await raceAttempts(
     attempts,
     request,
     {
-      staggerMs:
-        request.max_tokens <= 1024
-          ? STAGGER_SMALL_MS
-          : STAGGER_MS,
-
       // Leave time to send the response before Vercel's limit.
       deadlineAt:
         startedAt + TOTAL_BUDGET_MS - 1500
@@ -663,7 +550,8 @@ export default async function handler(req, res) {
     failures
   )
 
-  return res.status(502).json({
+  res.setHeader('Retry-After', '60')
+  return res.status(503).json({
     error: {
       message:
         'AI is busy right now. Please try again in a minute.'

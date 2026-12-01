@@ -17,15 +17,17 @@ export default function SyncBanner({ user, onMigrate }) {
       const restored = await restoreCloudHistory(user.id, cloudSessions, cloudResults)
       const cloudIds = new Set(cloudSessions.map(row => String(row.local_id)))
 
+      const resultIds = new Set(cloudResults.filter(r => r.user_id === user.id).map(r => String(r.session_local_id)))
       let count = 0
       for (const session of localSessions) {
         if (session.examContent && typeof session.id === 'string' && !cloudIds.has(session.id)) {
           await cloudSaveSession(user.id, session.id, session)
-          const results = await getResultsBySession(user.id, session.id)
-          if (results.length > 0) {
-            await cloudSaveResults(user.id, session.id, results[results.length - 1].answers)
-          }
+          cloudIds.add(session.id)
           count++
+        }
+        if (typeof session.id === 'string' && cloudIds.has(session.id) && !resultIds.has(session.id)) {
+          const results = await getResultsBySession(user.id, session.id)
+          if (results.length > 0) await cloudSaveResults(user.id, session.id, results[results.length - 1].answers, { insertOnly: true })
         }
       }
       setSynced(true)

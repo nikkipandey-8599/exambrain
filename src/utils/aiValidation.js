@@ -3,9 +3,11 @@ const strings = v => Array.isArray(v) && v.length > 0 && v.every(str)
 const difficulty = v => ['easy','medium','hard'].includes(v)
 export function validExam(v) {
   if (!v || !str(v.topic) || !str(v.summary)) return false
-  if (!Array.isArray(v.quiz) || v.quiz.length < 5 || v.quiz.length > 20 ||
-      !Array.isArray(v.shortAnswer) || v.shortAnswer.length < 1 || v.shortAnswer.length > 7 ||
-      !Array.isArray(v.flashcards) || v.flashcards.length < 5 || v.flashcards.length > 20) return false
+  if (!Array.isArray(v.quiz) || v.quiz.length !== 20 ||
+      !Array.isArray(v.shortAnswer) || v.shortAnswer.length !== 7 ||
+      !Array.isArray(v.flashcards) || v.flashcards.length !== 20) return false
+  const expected = {easy:6, medium:8, hard:6}
+  if (!Object.entries(expected).every(([level,count]) => v.quiz.filter(q => q?.difficulty === level).length === count)) return false
   const ids = new Set()
   const base = x => {
     if (!x || !str(x.id) || ids.has(x.id) || !str(x.subtopic)) return false

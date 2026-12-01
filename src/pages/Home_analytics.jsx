@@ -1,5 +1,5 @@
 import GenerationFeedback from '../components/GenerationFeedback'
-import { useState, useRef } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import { Upload, X, ChevronDown, ChevronUp, Zap, BookOpen } from 'lucide-react'
 import useExamStore from '../store/examStore'
 import { generateExamContent } from '../services/gemini'
@@ -38,6 +38,8 @@ export default function Home({ setScreen, user }) {
   const [parsing, setParsing] = useState(false)
   const [justGenerated, setJustGenerated] = useState(false)
   const fileRef = useRef()
+  const mounted = useRef(false)
+  useEffect(() => { mounted.current = true; return () => { mounted.current = false } }, [])
   const generateTrackedRef = useRef(false) // prevent double-fire
 
   const charCount = notes.length
@@ -55,11 +57,13 @@ export default function Home({ setScreen, user }) {
     showToast.info(isImage ? 'Reading image with OCR…' : `Parsing ${file.name}…`)
     try {
       const text = await parseFile(file)
+      if (!mounted.current) return
       setNotes(text.slice(0, MAX_CHARS))
       trackFileUploaded(ext, sizeMB)          // track file upload
       trackNotesSubmitted(text.length, 'file') // track notes submitted via file
       showToast.success(`Loaded ${file.name}${text.length > MAX_CHARS ? ' (truncated)' : ''}`)
     } catch (e) {
+      if (!mounted.current) return
       showToast.error(e.message || 'Could not read file')
       setGenerateError(e.message)
     } finally { setParsing(false) }
@@ -79,10 +83,15 @@ export default function Home({ setScreen, user }) {
     try {
       const content = await generateExamContent(notes)
       clearInterval(iv)
+      if (!mounted.current) return
       setStagePct(100); setStageLabel('Done!')
       await new Promise(r => setTimeout(r, 300))
+      if (!mounted.current) return
       const sid = await saveSession(user.id, { topic: content.topic, summary: content.summary, examContent: content, notes, mcqCount: content.quiz.length, cardCount: content.flashcards.length })
       await saveNote(user.id, sid, notes)
+      if (!mounted.current) return
+      useExamStore.getState().resetQuiz()
+      useExamStore.getState().resetFlashcards()
       setExamContent(content)
       setSessionId(sid)
       setJustGenerated(true)
@@ -102,12 +111,12 @@ export default function Home({ setScreen, user }) {
       }
       showToast.success(`Ready — ${content.quiz?.length} questions on "${content.topic}"`)
     } catch (e) {
-      clearInterval(iv); setStagePct(0)
+      clearInterval(iv); if (!mounted.current) return; setStagePct(0)
       const msg = e.message?.includes('key') ? 'API key error — check Vercel env vars' : e.message || 'Something went wrong'
       setGenerateError(msg)
       // 401 / 429 / 503 messages are written for users, so show them directly in the toast
       showToast.error([401, 429, 503].includes(e.status) ? msg : 'Generation failed')
-    } finally { setGenerating(false) }
+    } finally { clearInterval(iv); if (mounted.current) setGenerating(false) }
   }
 
   return (

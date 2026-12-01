@@ -6,6 +6,7 @@ function useInView(threshold = 0.1) {
   const ref = useRef()
   const [inView, setInView] = useState(false)
   useEffect(() => {
+    if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { setInView(true); return }
     const obs = new IntersectionObserver(([e]) => {
       if (e.isIntersecting) { setInView(true); obs.disconnect() }
     }, { threshold })
@@ -61,18 +62,18 @@ const T = {
     how_s: 'Create your free account and start preparing for exams.',
     steps: [
       { n: '01', t: 'Paste your notes', d: 'Any subject, any format. Lecture notes, textbook chapters, PDFs, images.' },
-      { n: '02', t: 'AI builds your kit', d: 'LLaMA 3.3 70B writes 10 MCQs, 5 short answers and 12 flashcards from your content.' },
+      { n: '02', t: 'AI builds your kit', d: 'AI generates 20 MCQs, 7 short answers and 20 flashcards from your content.' },
       { n: '03', t: 'Study and improve', d: 'Quiz yourself, flip cards, see exactly which topics need more work.' },
     ],
     feat_l: 'FEATURES',
     feat_h: 'Everything you need for exam prep.',
     feats: [
-      { i: '◉', t: '10 MCQs', d: 'Easy, medium and hard difficulty. Full explanation after each answer.' },
+      { i: '◉', t: '20 MCQs', d: 'Easy, medium and hard difficulty. Full explanation after each answer.' },
       { i: '◎', t: 'Short Answers', d: 'AI grades your written answers 0–100 with specific feedback.' },
       { i: '◈', t: 'Flashcards', d: '3D flip cards with text-to-speech. Mark cards as mastered.' },
       { i: '◆', t: 'Score Report', d: 'Topic breakdown, weak area alerts. Export as PDF.' },
       { i: '◇', t: 'Streaks', d: 'Daily study streak, activity heatmap, 6 unlockable badges.' },
-      { i: '◉', t: 'Works Offline', d: 'Install on any phone. Fully offline after first visit.' },
+      { i: '◉', t: 'Local Study Storage', d: 'Install on your phone and save study sessions locally. AI features require internet.' },
     ],
     faq_l: 'FAQ',
     faq_h: 'Common questions.',
@@ -80,7 +81,7 @@ const T = {
       { q: 'Is it completely free?', a: 'Yes. ExamBrain is free to use. Create a free account to access the study tools.' },
       { q: 'Which subjects work?', a: 'Any subject — history, sciences, law, medicine, engineering, languages, commerce.' },
       { q: 'How is this different from Quizlet?', a: 'ExamBrain generates questions from your own notes automatically. No manual card creation. It also grades written answers with detailed AI feedback.' },
-      { q: 'Does it work offline?', a: 'Yes. After your first visit the full app works offline. All sessions are saved on your device.' },
+      { q: 'Does it work offline?', a: 'The interface is cached and sessions are stored locally. AI generation, grading, sign-in and sync require internet.' },
       { q: 'Can I install it on my phone?', a: 'Yes. On Android open in Chrome and tap Add to Home Screen. On iOS open in Safari, tap Share, then Add to Home Screen.' },
       { q: 'Is my data private?', a: 'Your study materials are associated with your account. We use AI services to generate study materials from your content.' },
     ],

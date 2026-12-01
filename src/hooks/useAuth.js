@@ -6,12 +6,15 @@ import { showToast } from '../components/Toast'
 export function useAuth() {
   const [user, setUser] = useState(null)
   const [loading, setLoading] = useState(true)
+  const [recovery, setRecovery] = useState(false)
 
   useEffect(() => {
     let active = true
     let previousId = null
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
       if (!active) return
+      if (_event === 'PASSWORD_RECOVERY' && session) setRecovery(true)
+      if (_event === 'SIGNED_OUT') setRecovery(false)
       const next = session?.user ?? null
       if (previousId !== (next?.id ?? null)) {
         useExamStore.getState().resetAll()
@@ -32,5 +35,5 @@ export function useAuth() {
     }
   }
 
-  return { user, loading, signOut }
+  return { user, loading, signOut, recovery, finishRecovery: () => setRecovery(false) }
 }

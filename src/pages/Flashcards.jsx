@@ -1,5 +1,5 @@
 import { Shuffle, RotateCcw, ChevronLeft, ChevronRight, Star, Volume2, VolumeX } from 'lucide-react'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import useExamStore from '../store/examStore'
 import { useKeyboard } from '../hooks/useKeyboard'
 import { haptic } from '../utils/haptics'
@@ -11,6 +11,9 @@ export default function Flashcards({ setScreen }) {
     nextCard, prevCard, goToCard, flipCard, markMastered, shuffleCards, resetCards } = useExamStore()
   const [speaking, setSpeaking] = useState(false)
 
+  useEffect(() => () => window.speechSynthesis?.cancel(), [])
+  const cards = shuffledCards || examContent?.flashcards || []
+  const card = cards[currentCardIndex]
   useKeyboard({
     ' ': () => { flipCard(); haptic('light') },
     ArrowRight: () => { nextCard(); haptic('light') },
@@ -18,14 +21,12 @@ export default function Flashcards({ setScreen }) {
     'm': () => { if (card) { markMastered(card.id); haptic('success') } }
   })
 
-  if (!examContent) return (
+  if (!cards.length) return (
     <div className="page">
-      <EmptyState icon="🃏" title="No flashcards yet" desc="Upload your notes and generate exam prep to get 12 AI-powered flashcards." action={() => setScreen('home')} actionLabel="Upload Notes →" />
+      <EmptyState icon="🃏" title="No flashcards yet" desc="Upload your notes and generate exam prep to get 20 AI-powered flashcards." action={() => setScreen('home')} actionLabel="Upload Notes →" />
     </div>
   )
 
-  const cards = shuffledCards || examContent.flashcards || []
-  const card = cards[currentCardIndex]
   const isMastered = card && masteredCards.has(card.id)
   const masteredCount = masteredCards.size
 

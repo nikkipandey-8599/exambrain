@@ -68,7 +68,7 @@ export async function getResultsBySession(userId, sessionId) {
 export async function getWeakTopics(userId) {
   const db = await getDB(userId)
   const all = await db.getAll('results')
-  const map = {}
+  const map = Object.create(null)
   all.forEach(r => {
     ;(r.answers || []).forEach(a => {
       const t = a.subtopic || 'General'
@@ -86,4 +86,29 @@ export async function clearAllData(userId) {
   const tx = db.transaction(['sessions','notes','results'], 'readwrite')
   for (const store of ['sessions','notes','results']) await tx.objectStore(store).clear()
   await tx.done
+}
+
+ // Recover only rows obtained from the signed-in user's RLS-protected cloud account.
+export async function restoreCloudHistory(userId, sessions, results) {
+  const db = await getDB(userId)
+  const tx = db.transaction(['sessions', 'results'], 'readwrite')
+  let restored = 0
+  for (const row of sessions) {
+    if (row.user_id !== userId || !row.local_id || !row.created_at) continue
+    const id = String(row.local_id)
+    if (await tx.objectStore('sessions').get(id)) continue
+    const examContent = row.exam_content
+    await tx.objectStore('sessions').add({
+      id, topic: row.topic, summary: row.summary, notes: row.notes,
+      examContent, createdAt: row.created_at,
+      mcqCount: examContent?.quiz?.length, cardCount: examContent?.flashcards?.length
+    })
+    const result = results.find(r => r.user_id === userId && String(r.session_local_id) === id)
+    if (Array.isArray(result?.answers)) {
+      await tx.objectStore('results').add({sessionId:id, answers:result.answers, createdAt:result.created_at || row.created_at})
+    }
+    restored++
+  }
+  await tx.done
+  return restored
 }

@@ -85,9 +85,13 @@ function ReviewCard({ review, isAdmin, currentUserId, onDelete, onReply, onEdit,
 
   async function handleLike() {
     if (liked) return
+    if (!currentUserId) { showToast.error('Sign in to vote'); return }
     setLiked(true)
-    const { error } = await supabase.from('reviews').update({ helpful: (review.helpful || 0) + 1 }).eq('id', review.id)
-    if (!error) onThumbsUp(review.id, review.helpful || 0)
+    try {
+      const { data, error } = await supabase.rpc('vote_review_helpful', { p_review_id: review.id })
+      if (error) throw error
+      onThumbsUp(review.id, data)
+    } catch { setLiked(false); showToast.error('Could not vote. Please try again.') }
   }
 
   async function handleDelete() {
@@ -646,7 +650,7 @@ export default function ReviewSection({ user, onUnseenChange }) {
               onDelete={handleDelete}
               onReply={handleReply}
               onEdit={handleEdit}
-              onThumbsUp={(id, cur) => setReviews(prev => prev.map(x => x.id === id ? { ...x, helpful: cur + 1 } : x))}
+              onThumbsUp={(id, cur) => setReviews(prev => prev.map(x => x.id === id ? { ...x, helpful: cur } : x))}
               onMarkSeen={handleMarkSeen}
             />
           ))}

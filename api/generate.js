@@ -20,7 +20,7 @@ const TOTAL_BUDGET_MS = Math.min(
 const ATTEMPT_MS = Math.max(5000, Math.min(60000, Number(process.env.AI_ATTEMPT_TIMEOUT_MS) || 30000))
 
 const MAX_PROMPT_CHARS = 60000
-const MIN_OUTPUT_TOKENS = 1024
+const MIN_OUTPUT_TOKENS = 256
 
 const csv = (value, fallback) =>
   (value || fallback)
@@ -45,6 +45,15 @@ function providerError(response) {
 // ─────────────────────────────────────────────────────
 
 const PROVIDERS = {
+  cloudflare: {
+    key: () => /^[a-f0-9]{32}$/i.test(process.env.CLOUDFLARE_ACCOUNT_ID || '') ? process.env.CLOUDFLARE_AI_TOKEN : undefined,
+    models: () => csv(process.env.CLOUDFLARE_AI_MODELS, '@cf/meta/llama-3.1-8b-instruct-fast'),
+    run: ctx => openAICompatible({
+      ...ctx,
+      url: 'https://api.cloudflare.com/client/v4/accounts/' + process.env.CLOUDFLARE_ACCOUNT_ID + '/ai/v1/chat/completions',
+      headers: {}
+    })
+  },
   openrouter: {
     key: () => process.env.OPENROUTER_API_KEY,
 
@@ -307,13 +316,13 @@ function toValidJson(text) {
 function buildAttempts(request) {
   const order = csv(
     process.env.AI_PROVIDER_ORDER,
-    'openrouter,gemini,groq'
+    'groq,gemini,openrouter,cloudflare'
   )
 
   const attempts = []
 
-  for (const name of order) {
-    const provider = PROVIDERS[name]
+  for (const name of new Set(order)) {
+    const provider = Object.hasOwn(PROVIDERS, name) ? PROVIDERS[name] : null
 
     // NVIDIA and unknown providers are not enabled.
     if (!provider) {
@@ -332,7 +341,7 @@ function buildAttempts(request) {
       continue
     }
 
-    for (const model of provider.models()) {
+    for (const model of new Set(provider.models())) {
       attempts.push({
         name,
         provider,

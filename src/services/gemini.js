@@ -1,6 +1,8 @@
 import { gradeOffline } from '../utils/helpers'
 import { authHeaders } from '../utils/authHeader'
 
+import { validExam, validGrade } from '../utils/aiValidation.js'
+
 const AI_URL = '/api/generate'
 
 // ── AI call ───────────────────────────────────────────
@@ -16,17 +18,35 @@ function aiError(message, status) {
 
 const inFlight = new Map()
 
-async function callAI(prompt, maxTokens = 8192) {
+// Cache validated outputs only, in memory, scoped to the access token.
+const cache = new Map()
+let activeToken = ''
+const TTL = 10 * 60 * 1000
+
+async function callAI(prompt, maxTokens = 8192, kind) {
   const headers = await authHeaders()
   const token = headers.Authorization || headers.authorization || ''
-  const key = JSON.stringify([token, prompt, maxTokens])
+  if (!token) throw aiError('Please sign in again to use AI features.', 401)
+  if (activeToken !== token) { cache.clear(); activeToken = token }
+  const key = JSON.stringify([token, prompt, maxTokens, kind])
+  const cached = cache.get(key)
+  if (cached && cached.until > Date.now()) return cached.text
+  cache.delete(key)
   if (inFlight.has(key)) return inFlight.get(key)
-  const task = requestAI(prompt, maxTokens, headers)
+  const task = requestAI(prompt, maxTokens, headers, kind).then(text => {
+    const value = safeParseJSON(text)
+    if (!(kind === 'exam' ? validExam(value) : validGrade(value))) throw new Error('Invalid AI response')
+    if (activeToken === token) {
+      if (cache.size >= 12) cache.delete(cache.keys().next().value)
+      cache.set(key, {text, until: Date.now() + TTL})
+    }
+    return text
+  })
   inFlight.set(key, task)
   try { return await task } finally { inFlight.delete(key) }
 }
 
-async function requestAI(prompt, maxTokens, headers) {
+async function requestAI(prompt, maxTokens, headers, kind) {
   let res
   try {
     res = await fetch(AI_URL, {
@@ -36,6 +56,7 @@ async function requestAI(prompt, maxTokens, headers) {
         messages: [{ role: 'user', content: prompt }],
         temperature: 0.3,
         max_tokens: maxTokens,
+        kind,
         json: true
       })
     })
@@ -134,7 +155,7 @@ STRICT RULES:
 Student Notes:
 ${notes}`
 
-  const text = await callAI(prompt, 8192)
+  const text = await callAI(prompt, 8192, 'exam')
   const parsed = safeParseJSON(text)
 
   if (!parsed.quiz || !parsed.flashcards || !parsed.shortAnswer) {
@@ -180,7 +201,7 @@ Return ONLY a valid JSON object (no markdown, no extra text):
 Scoring: 0-20 wrong/vague, 21-49 partial, 50-69 half correct, 70-84 mostly correct, 85-100 excellent.`
 
   try {
-    const text = await callAI(prompt, 1024)
+    const text = await callAI(prompt, 1024, 'grade')
     const result = safeParseJSON(text)
     result.isCorrect = result.score >= 70
     return result
@@ -191,7 +212,7 @@ Scoring: 0-20 wrong/vague, 21-49 partial, 50-69 half correct, 70-84 mostly corre
       err?.status === 401 ? 'Graded offline because your session expired — sign in again for AI grading.'
       : err?.status === 429 ? 'Graded offline because you reached the AI limit — wait a moment for AI grading.'
       : err?.status === 503 || err?.status === 502 ? 'Graded offline because AI is busy right now.'
-      : ''
+      : 'Graded offline because AI grading was unavailable.'
     if (note) result.feedback = `${result.feedback} (${note})`
     return result
   }

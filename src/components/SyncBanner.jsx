@@ -43,14 +43,14 @@ export default function SyncBanner({ user, onMigrate }) {
   if (synced) return null
 
   return (
-    <div className="animate-slideDown" style={{
-      background: 'rgba(79,110,247,0.08)', border: '1px solid rgba(79,110,247,0.25)',
+    <div className="sync-banner animate-slideDown" style={{
+      background: 'var(--bg-card)', border: '1px solid var(--border)',
       borderRadius: 12, padding: '0.75rem 1rem', margin: '0 1.25rem 1rem',
       display: 'flex', alignItems: 'center', gap: 10
     }}>
       <Cloud size={16} color="var(--brand-400)" style={{ flexShrink: 0 }} />
       <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', flex: 1, lineHeight: 1.4 }}>
-        Back up your sessions and restore your cloud history
+        Back up and restore study sessions
       </p>
       <button
         onClick={handleSync}

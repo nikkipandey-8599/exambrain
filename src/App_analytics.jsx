@@ -1,5 +1,5 @@
-import AdminFeedback from './pages/AdminFeedback'
-import { useState, useEffect } from 'react'
+
+import { useState, useEffect, lazy, Suspense } from 'react'
 import Header from './components/Header'
 import BottomNav from './components/BottomNav'
 import InstallBanner from './components/InstallBanner'
@@ -8,21 +8,39 @@ import Onboarding from './components/Onboarding'
 import SyncBanner from './components/SyncBanner'
 import { ToastProvider } from './components/Toast'
 import Landing from './pages/Landing'
-import Home from './pages/Home_analytics'
-import Quiz from './pages/Quiz'
-import Flashcards from './pages/Flashcards'
-import Report from './pages/Report'
-import History from './pages/History'
-import Auth from './pages/Auth'
-import ResetPassword from './pages/ResetPassword'
-import ReviewSection from './components/ReviewSection'
+
+
+
+
+
+
+
+
 import { useStreak } from './hooks/useStreak'
 import { useAuth } from './hooks/useAuth'
 import { initPWATracking, trackTabView, resetAnalyticsSession } from './utils/analytics'
 
+const AdminFeedback = lazy(() => import('./pages/AdminFeedback'))
+const Home = lazy(() => import('./pages/Home_analytics'))
+const Quiz = lazy(() => import('./pages/Quiz'))
+const Flashcards = lazy(() => import('./pages/Flashcards'))
+const Report = lazy(() => import('./pages/Report'))
+const History = lazy(() => import('./pages/History'))
+const Auth = lazy(() => import('./pages/Auth'))
+const ResetPassword = lazy(() => import('./pages/ResetPassword'))
+const ReviewSection = lazy(() => import('./components/ReviewSection'))
+
+function LoadingScreen() {
+  return <div role="status" aria-live="polite" style={{padding:'2rem',textAlign:'center',color:'var(--text-secondary)'}}>Loading ExamBrain…</div>
+}
+
 document.documentElement.setAttribute('data-theme', 'light')
 
 export default function App() {
+  return <Suspense fallback={<LoadingScreen />}><AppContent /></Suspense>
+}
+
+function AppContent() {
   const [view, setView] = useState('landing')
   const [screen, setScreen] = useState('home')
   const [showAuth, setShowAuth] = useState(false)
@@ -104,6 +122,7 @@ export default function App() {
 
           <main>
             <div key={screen} className="tab-page">
+              <Suspense fallback={<LoadingScreen />}>
               {screen === 'admin-feedback' && <AdminFeedback user={user} />}
               {screen === 'home'       && <Home setScreen={navigate} user={user} />}
               {screen === 'quiz'       && <Quiz setScreen={navigate} user={user} />}
@@ -111,6 +130,7 @@ export default function App() {
               {screen === 'report'     && <Report setScreen={navigate} onRecordStudy={recordStudy} user={user} />}
               {screen === 'history'    && <History setScreen={navigate} user={user} />}
               {screen === 'reviews'    && <ReviewSection user={user} onUnseenChange={setUnseenReplies} />}
+              </Suspense>
             </div>
           </main>
 

@@ -6,6 +6,7 @@ import { getScoreLabel, getScoreColor, getTopicAccuracy } from '../utils/helpers
 import ShareCard from '../components/ShareCard'
 import RetryWeakButton from '../components/RetryWeakButton'
 import { fireConfetti } from '../utils/confetti'
+import { saveResults, updateSession, getResultsBySession } from '../services/db'
 import { cloudSaveResults } from '../services/supabase'
 
 function CountUp({ target, duration = 1500, color }) {
@@ -78,6 +79,31 @@ export default function Report({ setScreen, onRecordStudy, user }) {
   const mcqAnswers = answers.filter(a => a.type === 'mcq')
   const shortAnswers = answers.filter(a => a.type === 'short')
 
+  const mcqCorrect = mcqAnswers.filter(a => a.isCorrect).length
+  const mcqTotal = examContent?.quiz?.length || 0
+  const mcqPct = mcqTotal ? Math.round((mcqCorrect / mcqTotal) * 100) : 0
+  const avgShort = shortAnswers.length ? Math.round(shortAnswers.reduce((s,a) => s+(a.score||0), 0) / shortAnswers.length) : null
+  const overallPct = Math.round((mcqPct + (avgShort ?? mcqPct)) / 2)
+  const scoreLabel = getScoreLabel(overallPct)
+  const scoreColor = getScoreColor(overallPct)
+  const topicData = getTopicAccuracy([...mcqAnswers, ...shortAnswers])
+  const weakestTopic = topicData[0]
+
+  useEffect(() => {
+    if (!examContent || !answers.length || !user || !sessionId || confettiFired) return
+    setConfettiFired(true)
+    fireConfetti(overallPct)
+    const persist = async () => {
+      const previous = await getResultsBySession(user.id, sessionId)
+      if (previous.some(r => JSON.stringify(r.answers) === JSON.stringify(answers))) return
+      await saveResults(user.id, sessionId, answers)
+      await updateSession(user.id, sessionId, {score: overallPct})
+      if (useExamStore.getState().sessionId === sessionId) onRecordStudy?.(answers.length, overallPct)
+      await cloudSaveResults(user.id, sessionId, answers)
+    }
+    persist().catch(() => console.warn('[ExamBrain] Report persistence incomplete'))
+  }, [examContent, answers, user?.id, sessionId, confettiFired])
+
   if (!examContent) return (
     <div style={{ padding: '2rem', textAlign: 'center', color: 'var(--text-secondary)' }}>
       <p style={{ marginBottom: 16 }}>No results yet. Complete the quiz first.</p>
@@ -91,28 +117,6 @@ export default function Report({ setScreen, onRecordStudy, user }) {
       <button className="btn-primary" onClick={() => setScreen('quiz')} style={{ width: 'auto', padding: '0.75rem 1.5rem' }}>Start Quiz</button>
     </div>
   )
-
-  const mcqCorrect = mcqAnswers.filter(a => a.isCorrect).length
-  const mcqTotal = examContent.quiz?.length || 0
-  const mcqPct = mcqTotal ? Math.round((mcqCorrect / mcqTotal) * 100) : 0
-  const avgShort = shortAnswers.length ? Math.round(shortAnswers.reduce((s,a) => s+(a.score||0), 0) / shortAnswers.length) : null
-  const overallPct = Math.round((mcqPct + (avgShort ?? mcqPct)) / 2)
-  const scoreLabel = getScoreLabel(overallPct)
-  const scoreColor = getScoreColor(overallPct)
-  const topicData = getTopicAccuracy([...mcqAnswers, ...shortAnswers])
-  const weakestTopic = topicData[0]
-
-  useEffect(() => {
-    if (!confettiFired) {
-      setConfettiFired(true)
-      fireConfetti(overallPct)
-      onRecordStudy?.(mcqAnswers.length + shortAnswers.length, overallPct)
-      // Cloud sync results if logged in
-      if (user && sessionId) {
-        cloudSaveResults(user.id, sessionId, answers).catch(() => {})
-      }
-    }
-  }, [])
 
   // Retry weak questions — filter exam content to only weak Qs
   function handleRetryWeak(weakQuestions) {

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Cloud, CloudOff, Check, AlertCircle } from 'lucide-react'
-import { cloudSaveSession, cloudSaveResults } from '../services/supabase'
-import { getAllSessions, getResultsBySession } from '../services/db'
+import { cloudSaveSession, cloudSaveResults, cloudGetSessions, cloudGetResults } from '../services/supabase'
+import { getAllSessions, getResultsBySession, restoreCloudHistory } from '../services/db'
 import { showToast } from './Toast'
 
 export default function SyncBanner({ user, onMigrate }) {
@@ -13,10 +13,13 @@ export default function SyncBanner({ user, onMigrate }) {
     setSyncing(true)
     try {
       const localSessions = await getAllSessions(user.id)
+      const [cloudSessions, cloudResults] = await Promise.all([cloudGetSessions(user.id), cloudGetResults(user.id)])
+      const restored = await restoreCloudHistory(user.id, cloudSessions, cloudResults)
+      const cloudIds = new Set(cloudSessions.map(row => String(row.local_id)))
 
       let count = 0
       for (const session of localSessions) {
-        if (session.examContent && typeof session.id === 'string') {
+        if (session.examContent && typeof session.id === 'string' && !cloudIds.has(session.id)) {
           await cloudSaveSession(user.id, session.id, session)
           const results = await getResultsBySession(user.id, session.id)
           if (results.length > 0) {
@@ -26,7 +29,7 @@ export default function SyncBanner({ user, onMigrate }) {
         }
       }
       setSynced(true)
-      showToast.success(`Synced ${count} session${count !== 1 ? 's' : ''} to cloud`)
+      showToast.success(`Uploaded ${count}, restored ${restored} sessions. Reopen History to refresh.`)
       if (onMigrate) onMigrate()
     } catch (e) {
       showToast.error('Sync failed — check connection')
@@ -45,7 +48,7 @@ export default function SyncBanner({ user, onMigrate }) {
     }}>
       <Cloud size={16} color="var(--brand-400)" style={{ flexShrink: 0 }} />
       <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', flex: 1, lineHeight: 1.4 }}>
-        Sync your local sessions to the cloud
+        Back up your sessions and restore your cloud history
       </p>
       <button
         onClick={handleSync}

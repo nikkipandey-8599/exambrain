@@ -144,9 +144,9 @@ Required JSON structure:
 }
 
 STRICT RULES:
-- Generate EXACTLY 20 quiz questions: 6 easy, 8 medium, 6 hard
-- Generate EXACTLY 7 short answer questions
-- Generate EXACTLY 20 flashcards
+- Generate 10 quiz questions: 3 easy, 4 medium, 3 hard
+- Generate 4 short answer questions
+- Generate 10 flashcards
 - difficulty values must be exactly: "easy", "medium", or "hard"
 - The "answer" field must EXACTLY match one of the strings in "options"
 - All content must come directly from the notes — no external knowledge
@@ -155,7 +155,7 @@ STRICT RULES:
 Student Notes:
 ${notes}`
 
-  const text = await callAI(prompt, 8192, 'exam')
+  const text = await callAI(prompt, 4096, 'exam')
   const parsed = safeParseJSON(text)
 
   if (!parsed.quiz || !parsed.flashcards || !parsed.shortAnswer) {
@@ -201,7 +201,7 @@ Return ONLY a valid JSON object (no markdown, no extra text):
 Scoring: 0-20 wrong/vague, 21-49 partial, 50-69 half correct, 70-84 mostly correct, 85-100 excellent.`
 
   try {
-    const text = await callAI(prompt, 1024, 'grade')
+    const text = await callAI(prompt, 768, 'grade')
     const result = safeParseJSON(text)
     result.isCorrect = result.score >= 70
     return result

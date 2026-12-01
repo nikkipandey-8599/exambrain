@@ -1,5 +1,6 @@
 
 import { useState, useEffect, lazy, Suspense } from 'react'
+import AppErrorBoundary from './components/AppErrorBoundary'
 import Header from './components/Header'
 import BottomNav from './components/BottomNav'
 import InstallBanner from './components/InstallBanner'
@@ -37,7 +38,7 @@ function LoadingScreen() {
 document.documentElement.setAttribute('data-theme', 'light')
 
 export default function App() {
-  return <Suspense fallback={<LoadingScreen />}><AppContent /></Suspense>
+  return <AppErrorBoundary><Suspense fallback={<LoadingScreen />}><AppContent /></Suspense></AppErrorBoundary>
 }
 
 function AppContent() {
@@ -122,7 +123,7 @@ function AppContent() {
 
           <main>
             <div key={screen} className="tab-page">
-              <Suspense fallback={<LoadingScreen />}>
+              <AppErrorBoundary key={screen}><Suspense fallback={<LoadingScreen />}>
               {screen === 'admin-feedback' && <AdminFeedback user={user} />}
               {screen === 'home'       && <Home setScreen={navigate} user={user} />}
               {screen === 'quiz'       && <Quiz setScreen={navigate} user={user} />}
@@ -130,7 +131,7 @@ function AppContent() {
               {screen === 'report'     && <Report setScreen={navigate} onRecordStudy={recordStudy} user={user} />}
               {screen === 'history'    && <History setScreen={navigate} user={user} />}
               {screen === 'reviews'    && <ReviewSection user={user} onUnseenChange={setUnseenReplies} />}
-              </Suspense>
+              </Suspense></AppErrorBoundary>
             </div>
           </main>
 

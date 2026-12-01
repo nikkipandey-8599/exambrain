@@ -81,6 +81,8 @@ export async function cloudGetSessions(userId) {
 }
 
 export async function cloudDeleteSession(userId, localId) {
+  const { error: resultError } = await supabase.from('results').delete().eq('user_id', userId).eq('session_local_id', String(localId))
+  if (resultError) throw resultError
   const { error } = await supabase
     .from('sessions')
     .delete()

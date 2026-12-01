@@ -80,7 +80,7 @@ function BadgesSection({ badgeIds }) {
   )
 }
 
-export default function History({ setScreen }) {
+export default function History({ setScreen, user }) {
   const [sessions, setSessions] = useState([])
   const [loading, setLoading] = useState(true)
   const [confirmClear, setConfirmClear] = useState(false)
@@ -90,7 +90,7 @@ export default function History({ setScreen }) {
 
   async function load() {
     setLoading(true)
-    const s = await getAllSessions()
+    const s = await getAllSessions(user.id)
     setSessions(s)
     setHeatmap(JSON.parse(localStorage.getItem('exambrain-heatmap') || '{}'))
     setBadgeIds(JSON.parse(localStorage.getItem('exambrain-badges') || '[]'))
@@ -99,14 +99,14 @@ export default function History({ setScreen }) {
   useEffect(() => { load() }, [])
 
   async function handleDelete(id) {
-    await deleteSession(id)
+    await deleteSession(user.id, id)
     setSessions(s => s.filter(x => x.id !== id))
     showToast.success('Session deleted')
   }
 
   async function handleClearAll() {
     if (!confirmClear) { setConfirmClear(true); return }
-    await clearAllData()
+    await clearAllData(user.id)
     setSessions([]); setConfirmClear(false)
     showToast.info('All data cleared')
   }
@@ -172,10 +172,10 @@ export default function History({ setScreen }) {
                 </div>
                 <div style={{ display: 'flex', gap: 6 }}>
                   <span className="badge" style={{ background: 'var(--bg-secondary)', color: 'var(--text-secondary)' }}>
-                    <BookOpen size={10} style={{ marginRight: 3 }} />{session.mcqCount || 10} MCQs
+                    <BookOpen size={10} style={{ marginRight: 3 }} />{session.mcqCount ?? session.examContent?.quiz?.length ?? '—'} MCQs
                   </span>
                   <span className="badge" style={{ background: 'var(--bg-secondary)', color: 'var(--text-secondary)' }}>
-                    <CreditCard size={10} style={{ marginRight: 3 }} />{session.cardCount || 12} Cards
+                    <CreditCard size={10} style={{ marginRight: 3 }} />{session.cardCount ?? session.examContent?.flashcards?.length ?? '—'} Cards
                   </span>
                 </div>
               </div>

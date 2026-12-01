@@ -7,6 +7,7 @@
 // Response: { choices: [{ message: { role, content } }], provider, model }
 
 import { guard } from './_auth.js'
+import { validExam, validGrade } from '../src/utils/aiValidation.js'
 
 // vercel.json allows 120 seconds for this function.
 // Keep a little time available for authentication and the response.
@@ -16,7 +17,7 @@ const TOTAL_BUDGET_MS = Math.min(
 )
 
 // Sequential fallback avoids spending multiple provider quotas at once.
-const ATTEMPT_MS = 30000
+const ATTEMPT_MS = Math.max(5000, Math.min(60000, Number(process.env.AI_ATTEMPT_TIMEOUT_MS) || 30000))
 
 const MAX_PROMPT_CHARS = 60000
 const MIN_OUTPUT_TOKENS = 1024
@@ -323,7 +324,7 @@ function buildAttempts(request) {
       continue
     }
 
-    if (!provider.key()) {
+    if (!provider.key()?.trim() || /^your_/i.test(provider.key())) {
       console.log(
         '[ExamBrain] Skipping provider: missing API key',
         name
@@ -392,6 +393,10 @@ async function runAttempt(
     throw new Error('Invalid JSON output')
   }
 
+  const parsed = JSON.parse(valid)
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('Expected JSON object')
+  if (request.kind === 'exam' && !validExam(parsed)) throw new Error('Invalid exam schema')
+  if (request.kind === 'grade' && !validGrade(parsed)) throw new Error('Invalid grade schema')
   return valid
 }
 
@@ -494,6 +499,7 @@ export default async function handler(req, res) {
       8192
     ),
 
+    kind: ['exam', 'grade'].includes(body.kind) ? body.kind : undefined,
     json: body.json !== false
   }
 

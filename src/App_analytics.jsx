@@ -14,6 +14,7 @@ import Flashcards from './pages/Flashcards'
 import Report from './pages/Report'
 import History from './pages/History'
 import Auth from './pages/Auth'
+import ResetPassword from './pages/ResetPassword'
 import ReviewSection from './components/ReviewSection'
 import { useStreak } from './hooks/useStreak'
 import { useAuth } from './hooks/useAuth'
@@ -29,7 +30,8 @@ export default function App() {
   const [showOnboarding, setShowOnboarding] = useState(false)
   const [unseenReplies, setUnseenReplies] = useState(0)
 
-  const { user, loading, signOut } = useAuth()
+  const { user, loading, signOut, recovery, finishRecovery } = useAuth()
+  const [recoveryRoute, setRecoveryRoute] = useState(() => window.location.pathname === '/reset-password')
   const { streak, newBadge, recordStudy } = useStreak(user?.id)
 
   // Init PWA tracking once on mount
@@ -66,6 +68,10 @@ export default function App() {
     setView('app')
     if (!localStorage.getItem('exambrain-onboarded')) setShowOnboarding(true)
   }
+
+  if (recoveryRoute || recovery) return <ResetPassword ready={recovery && !!user} loading={loading} onDone={() => {
+    finishRecovery(); setRecoveryRoute(false); window.history.replaceState(null, '', '/'); setView('app')
+  }} />
 
   if (view === 'landing') {
     return (

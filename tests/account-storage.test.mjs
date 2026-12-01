@@ -5,7 +5,7 @@ import { readFile } from 'node:fs/promises'
 // Exercise the actual storage service with an in-memory adapter.
 // Browser IndexedDB transaction semantics still require browser testing.
 const source = (await readFile(new URL('../src/services/db.js', import.meta.url), 'utf8'))
-  .replace(/^import .*\n/gm, '')
+  .replace(/^import [^\r\n]*\r?\n/gm, '')
 const databases = new Map()
 function openDB(name) {
   if (databases.has(name)) return Promise.resolve(databases.get(name))

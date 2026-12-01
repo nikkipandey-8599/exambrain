@@ -29,8 +29,8 @@ export default function App() {
   const [showOnboarding, setShowOnboarding] = useState(false)
   const [unseenReplies, setUnseenReplies] = useState(0)
 
-  const { streak, newBadge, recordStudy } = useStreak()
   const { user, loading, signOut } = useAuth()
+  const { streak, newBadge, recordStudy } = useStreak(user?.id)
 
   // Init PWA tracking once on mount
   useEffect(() => {
@@ -46,12 +46,15 @@ export default function App() {
   }, [view, loading, user])
 
   useEffect(() => {
+    setScreen('home')
+    setUnseenReplies(0)
+    setShowSyncBanner(false)
     if (user) {
       setShowAuth(false)
       setShowSyncBanner(true)
       resetAnalyticsSession() // reset dedup on new login
     }
-  }, [user])
+  }, [user?.id])
 
   function navigate(s) {
     setScreen(s)
@@ -80,7 +83,7 @@ export default function App() {
       {showAuth && <Auth onBack={() => {}} mandatory={true} />}
 
       {user && (
-        <>
+        <div key={user.id}>
           <Header
             streak={streak}
             onGoHome={() => setView('landing')}
@@ -106,7 +109,7 @@ export default function App() {
           </main>
 
           <BottomNav   screen={screen}   setScreen={navigate}   unseenReplies={unseenReplies}   user={user} />
-        </>
+        </div>
       )}
     </div>
   )

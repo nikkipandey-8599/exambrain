@@ -5,25 +5,33 @@ const KEY_LAST = 'exambrain-last-study'
 const KEY_HEATMAP = 'exambrain-heatmap'
 const KEY_BADGES = 'exambrain-badges'
 
-export function useStreak() {
+export function localDateKey(date = new Date()) {
+  return [date.getFullYear(), String(date.getMonth()+1).padStart(2,'0'), String(date.getDate()).padStart(2,'0')].join('-')
+}
+export function studyKey(userId, key) { return key + ':' + userId }
+export function useStreak(userId) {
+  const key = name => studyKey(userId, name)
+  const read = (name, fallback) => userId ? localStorage.getItem(key(name)) || fallback : fallback
+  const write = (name, value) => { if (userId) localStorage.setItem(key(name), value) }
+  const readJSON = (name, fallback) => { try { return JSON.parse(read(name, JSON.stringify(fallback))) } catch { return fallback } }
+
   const [streak, setStreak] = useState(0)
   const [heatmap, setHeatmap] = useState({})
   const [badges, setBadges] = useState([])
   const [newBadge, setNewBadge] = useState(null)
 
   useEffect(() => {
-    const s = parseInt(localStorage.getItem(KEY_STREAK) || '0')
-    const last = localStorage.getItem(KEY_LAST)
-    const h = JSON.parse(localStorage.getItem(KEY_HEATMAP) || '{}')
-    const b = JSON.parse(localStorage.getItem(KEY_BADGES) || '[]')
+    setStreak(0); setNewBadge(null)
+    const s = parseInt(read(KEY_STREAK, '') || '0')
+    const last = read(KEY_LAST, '')
+    const h = readJSON(KEY_HEATMAP, {})
+    const b = readJSON(KEY_BADGES, [])
     
     // Check if streak should reset
     if (last) {
-      const lastDate = new Date(last)
-      const today = new Date()
-      const diffDays = Math.floor((today - lastDate) / (1000 * 60 * 60 * 24))
-      if (diffDays > 1) {
-        localStorage.setItem(KEY_STREAK, '0')
+      const today = localDateKey()
+      if (last !== today && last !== getPrevDay(today)) {
+        write(KEY_STREAK, '0')
         setStreak(0)
       } else {
         setStreak(s)
@@ -31,33 +39,34 @@ export function useStreak() {
     }
     setHeatmap(h)
     setBadges(b)
-  }, [])
+  }, [userId])
 
   function recordStudy(sessions, score) {
-    const today = new Date().toISOString().split('T')[0]
-    const last = localStorage.getItem(KEY_LAST)
-    const lastDate = last ? new Date(last).toISOString().split('T')[0] : null
+    if (!userId) return 0
+    const today = localDateKey()
+    const last = read(KEY_LAST, '')
+    const lastDate = last || null
     
     // Update heatmap
-    const h = JSON.parse(localStorage.getItem(KEY_HEATMAP) || '{}')
+    const h = JSON.parse(read(KEY_HEATMAP, '') || '{}')
     h[today] = (h[today] || 0) + 1
-    localStorage.setItem(KEY_HEATMAP, JSON.stringify(h))
+    write(KEY_HEATMAP, JSON.stringify(h))
     setHeatmap({...h})
 
     // Update streak
-    let currentStreak = parseInt(localStorage.getItem(KEY_STREAK) || '0')
+    let currentStreak = parseInt(read(KEY_STREAK, '') || '0')
     if (lastDate !== today) {
       currentStreak = lastDate === getPrevDay(today) ? currentStreak + 1 : 1
-      localStorage.setItem(KEY_STREAK, String(currentStreak))
-      localStorage.setItem(KEY_LAST, today)
+      write(KEY_STREAK, String(currentStreak))
+      write(KEY_LAST, today)
       setStreak(currentStreak)
     }
 
     // Check badges
-    const existingBadges = JSON.parse(localStorage.getItem(KEY_BADGES) || '[]')
+    const existingBadges = JSON.parse(read(KEY_BADGES, '') || '[]')
     const newBadges = []
-    const allSessions = parseInt(localStorage.getItem('exambrain-total-sessions') || '0') + 1
-    localStorage.setItem('exambrain-total-sessions', String(allSessions))
+    const allSessions = parseInt(read('exambrain-total-sessions', '') || '0') + 1
+    write('exambrain-total-sessions', String(allSessions))
 
     const badgeChecks = [
       { id: 'first', label: 'First Session!', emoji: '🎯', check: allSessions === 1 },
@@ -76,7 +85,7 @@ export function useStreak() {
     })
 
     if (newBadges.length > 0) {
-      localStorage.setItem(KEY_BADGES, JSON.stringify(existingBadges))
+      write(KEY_BADGES, JSON.stringify(existingBadges))
       setBadges(existingBadges)
       setNewBadge(newBadges[0])
       setTimeout(() => setNewBadge(null), 4000)
@@ -86,9 +95,8 @@ export function useStreak() {
   }
 
   function getPrevDay(dateStr) {
-    const d = new Date(dateStr)
-    d.setDate(d.getDate() - 1)
-    return d.toISOString().split('T')[0]
+    const [y,m,day] = dateStr.split('-').map(Number)
+    return localDateKey(new Date(y,m-1,day-1))
   }
 
   return { streak, heatmap, badges, newBadge, recordStudy }

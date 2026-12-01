@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { localDateKey, studyKey } from '../hooks/useStreak'
 import { Trash2, RefreshCw, BookOpen, CreditCard } from 'lucide-react'
 import { getAllSessions, deleteSession, clearAllData } from '../services/db'
 import { getScoreColor, formatDate } from '../utils/helpers'
@@ -10,7 +11,7 @@ function StudyHeatmap({ heatmap }) {
   const days = []
   for (let i = 51; i >= 0; i--) {
     const d = new Date(); d.setDate(d.getDate() - i)
-    const key = d.toISOString().split('T')[0]
+    const key = localDateKey(d)
     days.push({ key, count: heatmap[key] || 0 })
   }
   const weeks = []
@@ -86,14 +87,14 @@ export default function History({ setScreen, user }) {
   const [confirmClear, setConfirmClear] = useState(false)
   const [heatmap, setHeatmap] = useState({})
   const [badgeIds, setBadgeIds] = useState([])
-  const streak = parseInt(localStorage.getItem('exambrain-streak') || '0')
+  const streak = parseInt(localStorage.getItem(studyKey(user.id, 'exambrain-streak')) || '0')
 
   async function load() {
     setLoading(true)
     const s = await getAllSessions(user.id)
     setSessions(s)
-    setHeatmap(JSON.parse(localStorage.getItem('exambrain-heatmap') || '{}'))
-    setBadgeIds(JSON.parse(localStorage.getItem('exambrain-badges') || '[]'))
+    setHeatmap(JSON.parse(localStorage.getItem(studyKey(user.id, 'exambrain-heatmap')) || '{}'))
+    setBadgeIds(JSON.parse(localStorage.getItem(studyKey(user.id, 'exambrain-badges')) || '[]'))
     setLoading(false)
   }
   useEffect(() => { load() }, [])

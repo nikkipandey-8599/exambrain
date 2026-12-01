@@ -170,7 +170,7 @@ export default function Home({ setScreen, user }) {
         <div className="stagger" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 1, borderBottom: '1px solid var(--border)' }}>
           {[
             { label: '10 MCQs', sub: 'Easy → Hard' },
-            { label: '7 Answers', sub: 'AI-graded' },
+            { label: '4 Answers', sub: 'AI-graded' },
             { label: '10 Cards', sub: '3D flip' },
           ].map((s, i) => (
             <div key={s.label} className="animate-slideUp" style={{ padding: '0.9rem 0.5rem', textAlign: 'center', borderRight: i < 2 ? '1px solid var(--border)' : 'none', background: 'var(--bg-card)' }}>

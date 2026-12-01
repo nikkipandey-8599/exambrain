@@ -35,7 +35,7 @@ export default function BottomNav({
     : tabs
 
   return (
-    <nav style={{
+    <nav aria-label="Study navigation" className="study-nav" style={{
       position: 'fixed',
       bottom: 0,
       left: 0,
@@ -60,9 +60,14 @@ export default function BottomNav({
         return (
           <button
             key={id}
+            disabled={locked}
+            aria-current={active ? 'page' : undefined}
+            aria-label={badge ? `${label}, ${unseenReplies} unread replies` : label}
             onClick={() => !locked && setScreen(id)}
             style={{
               flex: 1,
+              minWidth: 0,
+              minHeight: 48,
               display: 'flex',
               flexDirection: 'column',
               alignItems: 'center',
@@ -110,7 +115,7 @@ export default function BottomNav({
             </div>
 
             <span style={{
-              fontSize: '0.52rem',
+              fontSize: '0.65rem',
               fontWeight: active ? 700 : 400,
               fontFamily: 'system-ui, sans-serif',
               letterSpacing: '0.02em',

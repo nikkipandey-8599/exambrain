@@ -425,6 +425,7 @@ async function raceAttempts(attempts, request, { deadlineAt }) {
     const timer = setTimeout(() => controller.abort(), Math.min(ATTEMPT_MS, deadlineAt - now))
     try {
       const content = await runAttempt(attempt, request, controller.signal)
+      console.info('[ExamBrain] AI metric', JSON.stringify({provider:attempt.name, outcome:'success', ms:Date.now()-now}))
       return { winner: { ...attempt, content }, failures }
     } catch (error) {
       const status = error.status
@@ -433,6 +434,7 @@ async function raceAttempts(attempts, request, { deadlineAt }) {
       } else if (status === 404 || status === 400 || status === 422) {
         cooldowns.set(label, Date.now() + 300000)
       }
+      console.info('[ExamBrain] AI metric', JSON.stringify({provider:attempt.name, outcome:'failure', status:status || null, ms:Date.now()-now}))
       failures.push(label + ': ' + (status || error.name || 'failed'))
     } finally {
       clearTimeout(timer)
@@ -447,6 +449,7 @@ async function raceAttempts(attempts, request, { deadlineAt }) {
 
 export default async function handler(req, res) {
   const startedAt = Date.now()
+  res.setHeader('Cache-Control', 'no-store')
 
   if (req.method !== 'POST') {
     return res.status(405).json({

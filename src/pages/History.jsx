@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { localDateKey, studyKey } from '../hooks/useStreak'
 import { Trash2, RefreshCw, BookOpen, CreditCard } from 'lucide-react'
+import { cloudDeleteSession } from '../services/supabase'
 import { getAllSessions, deleteSession, clearAllData } from '../services/db'
 import { getScoreColor, formatDate } from '../utils/helpers'
 import { showToast } from '../components/Toast'
@@ -100,16 +101,26 @@ export default function History({ setScreen, user }) {
   useEffect(() => { load() }, [])
 
   async function handleDelete(id) {
-    await deleteSession(user.id, id)
-    setSessions(s => s.filter(x => x.id !== id))
-    showToast.success('Session deleted')
+    try {
+      if (typeof id !== 'string') throw new Error('Legacy record requires review')
+      await cloudDeleteSession(user.id, id)
+      await deleteSession(user.id, id)
+      setSessions(s => s.filter(x => x.id !== id))
+      showToast.success('Session deleted')
+    } catch { showToast.error('Could not delete session safely. Please try again online.') }
   }
 
   async function handleClearAll() {
     if (!confirmClear) { setConfirmClear(true); return }
-    await clearAllData(user.id)
-    setSessions([]); setConfirmClear(false)
-    showToast.info('All data cleared')
+    try {
+      for (const session of await getAllSessions(user.id)) {
+        if (typeof session.id !== 'string') throw new Error('Legacy record requires review')
+        await cloudDeleteSession(user.id, session.id)
+        await deleteSession(user.id, session.id)
+      }
+      setSessions([]); setConfirmClear(false)
+      showToast.info('Local sessions and matching cloud copies cleared')
+    } catch { showToast.error('Some sessions could not be deleted. Please try again.'); await load() }
   }
 
   if (loading) return (

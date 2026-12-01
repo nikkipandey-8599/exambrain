@@ -274,3 +274,12 @@ textarea, input { font-family: inherit; }
 /* ── UTILS ───────────────────────────────────────────── */
 .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); border:0; }
 .line-clamp-2 { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+
+/* Accessibility and small-screen resilience */
+:where(button,a,input,textarea,select,[tabindex]):focus-visible { outline: 2px solid var(--brand-500); outline-offset: 3px; }
+img, video { max-width: 100%; }
+.page { overflow-wrap: anywhere; }
+.study-nav { overflow-x: auto; }
+.study-nav button { flex-shrink: 0; }
+@media (max-width: 480px) { input:not([type=checkbox]):not([type=radio]), textarea, select { font-size: 16px !important; } .study-nav button { min-width: 44px !important; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; } }

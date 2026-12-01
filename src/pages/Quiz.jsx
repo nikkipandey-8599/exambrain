@@ -113,6 +113,8 @@ function MCQQuestion({
   const [timeLeft, setTimeLeft] = useState(TIMER_SECONDS)
   const timerRef = useRef()
   const submitted = !!submittedAnswer
+  const mounted = useRef(false)
+  useEffect(() => { mounted.current = true; return () => { mounted.current = false } }, [])
 
   useEffect(() => {
     setShowExplanation(false)
@@ -435,6 +437,7 @@ function ShortQuestion({
         text
       )
 
+      if (!mounted.current) return
       onGrade({
         id: q.id,
         type: 'short',
@@ -738,24 +741,10 @@ export default function Quiz({ setScreen, user }) {
     setAnswer
   ])
 
-  if (!examContent) {
-    return (
-      <div className="page">
-        <EmptyState
-          icon="📝"
-          title="No quiz yet"
-          desc="Upload your notes and generate exam prep to get 10 AI-powered quiz questions."
-          action={() => setScreen('home')}
-          actionLabel="Upload Notes →"
-        />
-      </div>
-    )
-  }
-
   const questions =
     quizMode === 'mcq'
-      ? examContent.quiz
-      : examContent.shortAnswer
+      ? examContent?.quiz
+      : examContent?.shortAnswer
 
   const total = questions?.length || 0
   const q = questions?.[currentQuestionIndex]
@@ -775,7 +764,7 @@ export default function Quiz({ setScreen, user }) {
 
   useKeyboard({
     ArrowRight: () => {
-      if (canGoNext) {
+      if (q && canGoNext) {
         if (
           quizMode === 'mcq' &&
           pendingSelect &&
@@ -803,6 +792,20 @@ export default function Quiz({ setScreen, user }) {
       haptic('light')
     }
   })
+
+  if (!examContent) {
+    return (
+      <div className="page">
+        <EmptyState
+          icon="📝"
+          title="No quiz yet"
+          desc="Upload your notes and generate exam prep to get 20 AI-powered quiz questions."
+          action={() => setScreen('home')}
+          actionLabel="Upload Notes →"
+        />
+      </div>
+    )
+  }
 
   // ---------------------------------------------------
   // Quiz complete screen

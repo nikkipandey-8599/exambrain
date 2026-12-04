@@ -452,6 +452,7 @@ export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store')
 
   if (req.method !== 'POST') {
+    res.setHeader('Allow', 'POST')
     return res.status(405).json({
       error: {
         message: 'Method not allowed'
@@ -512,7 +513,7 @@ export default async function handler(req, res) {
     ),
 
     kind: ['exam', 'grade'].includes(body.kind) ? body.kind : undefined,
-    json: body.json !== false
+    json: ['exam', 'grade'].includes(body.kind) || body.json !== false
   }
 
   const attempts = buildAttempts(request)

@@ -55,7 +55,7 @@ export async function guard(req, res) {
   }
 
   // ── 1. Identify the caller ───────────────────────────
-  const header = req.headers.authorization || ''
+  const header = typeof req.headers?.authorization === 'string' ? req.headers.authorization : ''
   const token = header.startsWith('Bearer ') ? header.slice(7).trim() : ''
   if (!token) return fail(res, 401, 'Please sign in to use this feature.')
 
@@ -116,7 +116,8 @@ export async function guard(req, res) {
     if (result.reason === 'unauthenticated') {
       return fail(res, 401, 'Your session has expired. Please sign in again.')
     }
-    const wait = Number(result.retry_after) || 60
+    const retry = Number(result.retry_after)
+    const wait = Number.isFinite(retry) && retry > 0 ? Math.min(86400, Math.ceil(retry)) : 60
     const message =
       result.reason === 'user_day'
         ? "You've reached today's AI limit. It resets within 24 hours."

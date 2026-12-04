@@ -1,7 +1,7 @@
 # ExamBrain 3.0 release verification
 
 ## Local verification
-- npm test (all 13 tests must pass)
+- npm test (all tests must pass)
 - npm run build (compare main bundle with 550.30 kB / 157.02 kB gzip baseline)
 - npm audit --omit=dev
 - npm run dev:full (requires private .env.local; never commit credentials)
@@ -27,3 +27,9 @@
 - Old production direct helpful-vote updates are intentionally denied by the new database permissions.
 - No automatic claim of unowned legacy local records; they remain preserved.
 - Do not publish secrets or delete stored data during testing.
+
+## Phase 4 additional checks
+- Confirm quota refusal and unavailable quota service never reach AI providers.
+- Confirm malformed OCR data is refused before provider access.
+- Confirm admin review reply remains saved if email delivery fails.
+- Confirm API responses are no-store; test with preview, never production user data.

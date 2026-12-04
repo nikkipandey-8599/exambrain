@@ -5,7 +5,9 @@ const json = (res, status, body) =>
   res.status(status).json(body)
 
 export default async function handler(req, res) {
+  res.setHeader('Cache-Control', 'no-store')
   if (req.method !== 'POST') {
+    res.setHeader('Allow', 'POST')
     return json(res, 405, { error: 'Method not allowed' })
   }
 
@@ -18,9 +20,10 @@ export default async function handler(req, res) {
     return json(res, 500, { error: 'Server configuration missing' })
   }
 
-  const token = (req.headers.authorization || '').replace(/^Bearer\s+/i, '')
+  const authHeader = typeof req.headers?.authorization === 'string' ? req.headers.authorization : ''
+  const token = authHeader.replace(/^Bearer\s+/i, '').trim()
 
-  if (!token || token === req.headers.authorization) {
+  if (!token || !/^Bearer\s+/i.test(authHeader)) {
     return json(res, 401, { error: 'Please sign in' })
   }
 
@@ -30,9 +33,13 @@ export default async function handler(req, res) {
     'Content-Type': 'application/json'
   }
 
+  const controller = new AbortController()
+  const timeout = setTimeout(() => controller.abort(), 22000)
+  const request = (url, init = {}) => fetch(url, { ...init, signal: controller.signal })
+  let saved = false
   try {
     // Verify the person making this request
-    const authRes = await fetch(`${url}/auth/v1/user`, {
+    const authRes = await request(`${url}/auth/v1/user`, {
       headers: {
         apikey: anon,
         Authorization: `Bearer ${token}`
@@ -53,7 +60,7 @@ export default async function handler(req, res) {
 
     if (
       typeof reviewId !== 'string' ||
-      !/^[0-9a-f-]{36}$/i.test(reviewId) ||
+      !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(reviewId) ||
       typeof reply !== 'string' ||
       !reply.trim() ||
       reply.trim().length > 5000
@@ -62,7 +69,7 @@ export default async function handler(req, res) {
     }
 
     // Find the review and its actual owner
-    const reviewRes = await fetch(
+    const reviewRes = await request(
       `${url}/rest/v1/reviews?id=eq.${encodeURIComponent(reviewId)}&select=*`,
       { headers }
     )
@@ -81,7 +88,7 @@ export default async function handler(req, res) {
     // Save the admin reply
     const replyText = reply.trim()
 
-    const updateRes = await fetch(
+    const updateRes = await request(
       `${url}/rest/v1/reviews?id=eq.${encodeURIComponent(reviewId)}`,
       {
         method: 'PATCH',
@@ -100,6 +107,7 @@ export default async function handler(req, res) {
       throw new Error('Could not save review reply')
     }
 
+    saved = true
     // Guest reviews have no account email
     if (!review.user_id) {
       return json(res, 200, {
@@ -110,7 +118,7 @@ export default async function handler(req, res) {
     }
 
     // Match the review's user ID with their Auth email
-    const userRes = await fetch(
+    const userRes = await request(
       `${url}/auth/v1/admin/users/${encodeURIComponent(review.user_id)}`,
       { headers }
     )
@@ -150,7 +158,7 @@ export default async function handler(req, res) {
     const safeReply = escapeHtml(replyText)
 
     // Send notification using Resend
-    const emailRes = await fetch('https://api.resend.com/emails', {
+    const emailRes = await request('https://api.resend.com/emails', {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${resendKey}`,
@@ -188,8 +196,7 @@ export default async function handler(req, res) {
     })
 
     if (!emailRes.ok) {
-      const error = await emailRes.text()
-      console.error('Resend email error:', error)
+      console.error('Resend email HTTP', emailRes.status)
 
       return json(res, 200, {
         success: true,
@@ -206,8 +213,11 @@ export default async function handler(req, res) {
   } catch (error) {
     console.error('Review reply error:', error.message)
 
+    if (saved) return json(res, 200, { success: true, emailSent: false, reason: 'Reply saved, but email delivery failed' })
     return json(res, 500, {
       error: 'Could not process review reply'
     })
+  } finally {
+    clearTimeout(timeout)
   }
 }

@@ -43,9 +43,9 @@ function LogoMark({ size = 36 }) {
 }
 
 const C = {
-  cream:  '#FFFDF2', cream2: '#FAF6E4', cream3: '#F3EDD0',
-  border: '#E8E0C4', brown:  '#2C1F05', brownM: '#5C4A1E',
-  brownL: '#8B7340', accent: '#92400E', accentL: '#B45309',
+  cream:  '#F7F3EE', cream2: '#FFFDFC', cream3: '#EFE5DB',
+  border: '#E6D8CC', brown:  '#2E241F', brownM: '#53453D',
+  brownL: '#6F625A', accent: '#B85C38', accentL: '#9E4C2D',
 }
 
 const T = {
@@ -140,7 +140,7 @@ const t = T.en
       <nav style={{
         display: 'flex', justifyContent: 'space-between', alignItems: 'center',
         padding: '1rem 1.75rem', borderBottom: `1px solid ${C.border}`,
-        background: 'rgba(255,253,242,0.95)', backdropFilter: 'blur(12px)',
+        background: 'rgba(247,243,238,0.95)', backdropFilter: 'blur(12px)',
         position: 'sticky', top: 0, zIndex: 100
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -150,7 +150,7 @@ const t = T.en
         <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
       
           <button onClick={onEnterApp} style={{
-            background: C.accent, color: C.cream, border: 'none',
+            background: C.accent, color: '#FFFFFF', border: 'none',
             borderRadius: 7, padding: '0.42rem 1.1rem',
             fontSize: '0.85rem', fontWeight: 600, cursor: 'pointer', fontFamily: 'system-ui'
           }}>{t.nav}</button>
@@ -159,9 +159,9 @@ const t = T.en
 
       {/* HERO with Vanta birds */}
       <section ref={heroRef} style={{ position: 'relative', overflow: 'hidden', minHeight: 520, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <div style={{ position: 'absolute', inset: 0, background: 'rgba(255,253,242,0.55)', zIndex: 0 }} />
+        <div style={{ position: 'absolute', inset: 0, background: 'rgba(247,243,238,0.55)', zIndex: 0 }} />
         <div style={{ position: 'relative', zIndex: 1, textAlign: 'center', padding: '5rem 1.5rem 4rem', maxWidth: 720 }}>
-          <p style={{ ...lbl, display: 'inline-block', background: 'rgba(255,253,242,0.8)', padding: '3px 12px', borderRadius: 99, backdropFilter: 'blur(4px)', marginBottom: '1.5rem' }}>
+          <p style={{ ...lbl, display: 'inline-block', background: 'rgba(247,243,238,0.8)', padding: '3px 12px', borderRadius: 99, backdropFilter: 'blur(4px)', marginBottom: '1.5rem' }}>
             {t.tag}
           </p>
           <h1 style={{
@@ -178,19 +178,19 @@ const t = T.en
           <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
             <button onClick={onEnterApp} style={{
               display: 'inline-flex', alignItems: 'center', gap: 8,
-              background: C.accent, color: C.cream, border: 'none',
+              background: C.accent, color: '#FFFFFF', border: 'none',
               borderRadius: 9, padding: '0.9rem 1.9rem',
               fontSize: '1rem', fontWeight: 600, cursor: 'pointer', fontFamily: 'system-ui',
-              boxShadow: '0 4px 20px rgba(146,64,14,0.3)',
+              boxShadow: '0 4px 20px rgba(184,92,56,0.3)',
               transition: 'transform 0.18s, box-shadow 0.18s'
             }}
-              onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.boxShadow = '0 8px 28px rgba(146,64,14,0.38)' }}
-              onMouseLeave={e => { e.currentTarget.style.transform = 'none'; e.currentTarget.style.boxShadow = '0 4px 20px rgba(146,64,14,0.3)' }}
+              onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.boxShadow = '0 8px 28px rgba(184,92,56,0.38)' }}
+              onMouseLeave={e => { e.currentTarget.style.transform = 'none'; e.currentTarget.style.boxShadow = '0 4px 20px rgba(184,92,56,0.3)' }}
             >
               {t.cta} <ArrowRight size={16} />
             </button>
             <button onClick={() => document.getElementById('how')?.scrollIntoView({ behavior: 'smooth' })} style={{
-              background: 'rgba(255,253,242,0.8)', color: C.brown,
+              background: 'rgba(247,243,238,0.8)', color: C.brown,
               border: `1px solid ${C.border}`, borderRadius: 9,
               padding: '0.9rem 1.75rem', fontSize: '1rem',
               cursor: 'pointer', fontFamily: 'system-ui', backdropFilter: 'blur(4px)'
@@ -291,10 +291,10 @@ const t = T.en
           <p style={{ ...sub, margin: '0 auto 2.25rem' }}>{t.cta2_s}</p>
           <button onClick={onEnterApp} style={{
             display: 'inline-flex', alignItems: 'center', gap: 8,
-            background: C.accent, color: C.cream, border: 'none',
+            background: C.accent, color: '#FFFFFF', border: 'none',
             borderRadius: 9, padding: '0.9rem 2.25rem',
             fontSize: '1rem', fontWeight: 600, cursor: 'pointer', fontFamily: 'system-ui',
-            boxShadow: '0 4px 20px rgba(146,64,14,0.25)'
+            boxShadow: '0 4px 20px rgba(184,92,56,0.25)'
           }}>{t.cta2_b} <ArrowRight size={16} /></button>
           <p style={{ fontSize: '0.78rem', color: C.brownL, marginTop: 14, fontFamily: 'system-ui' }}>
             Free · Open source on GitHub

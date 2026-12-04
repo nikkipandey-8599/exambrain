@@ -60,10 +60,10 @@ export default function BottomNav({
         return (
           <button
             key={id}
-            disabled={locked}
             aria-current={active ? 'page' : undefined}
-            aria-label={badge ? `${label}, ${unseenReplies} unread replies` : label}
-            onClick={() => !locked && setScreen(id)}
+            title={locked ? 'Create a study kit first' : label}
+            aria-label={locked ? label + ', create a study kit first' : badge ? `${label}, ${unseenReplies} unread replies` : label}
+            onClick={() => setScreen(id)}
             style={{
               flex: 1,
               minWidth: 0,
@@ -80,7 +80,7 @@ export default function BottomNav({
                 : locked
                   ? 'var(--text-muted)'
                   : 'var(--ink-40)',
-              cursor: locked ? 'not-allowed' : 'pointer',
+              cursor: 'pointer',
               borderTop: active
                 ? '2px solid var(--brand-500)'
                 : '2px solid transparent',

@@ -32,23 +32,23 @@ async function exportPDF(examContent, answers, overallPct, topicData) {
   const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' })
   const W = 210, M = 15
   let y = 20
-  const addText = (text, x, size = 11, style = 'normal', color = [15,23,42]) => {
+  const addText = (text, x, size = 11, style = 'normal', color = [44,31,5]) => {
     doc.setFontSize(size); doc.setFont('helvetica', style); doc.setTextColor(...color)
     doc.text(String(text), x, y)
   }
   const newLine = (n = 7) => { y += n }
   const checkPage = (need = 20) => { if (y + need > 280) { doc.addPage(); y = 20 } }
-  doc.setFillColor(79,110,247); doc.rect(0,0,W,28,'F')
+  doc.setFillColor(146,64,14); doc.rect(0,0,W,28,'F')
   doc.setFontSize(20); doc.setFont('helvetica','bold'); doc.setTextColor(255,255,255)
   doc.text('ExamBrain — Exam Report', M, 16)
   doc.setFontSize(10); doc.setFont('helvetica','normal')
   doc.text(`Topic: ${examContent.topic || 'N/A'}   |   Date: ${new Date().toLocaleDateString()}`, M, 24)
   y = 38
-  const scoreColor = overallPct >= 90 ? [34,197,94] : overallPct >= 70 ? [79,110,247] : overallPct >= 50 ? [245,158,11] : [239,68,68]
+  const scoreColor = overallPct >= 90 ? [39,110,50] : overallPct >= 70 ? [146,64,14] : overallPct >= 50 ? [180,83,9] : [139,26,26]
   addText(`Overall Score: ${overallPct}%`, M, 18, 'bold', scoreColor); newLine(10)
   const mcqAnswers = answers.filter(a => a.type === 'mcq')
   const mcqCorrect = mcqAnswers.filter(a => a.isCorrect).length
-  addText(`MCQ: ${mcqCorrect}/${examContent.quiz?.length || 0} correct`, M, 11, 'normal', [71,85,105]); newLine(8)
+  addText(`MCQ: ${mcqCorrect}/${examContent.quiz?.length || 0} correct`, M, 11, 'normal', [92,74,30]); newLine(8)
   if (examContent.summary) {
     checkPage()
     addText('Summary', M, 13, 'bold'); newLine(6)
@@ -59,14 +59,15 @@ async function exportPDF(examContent, answers, overallPct, topicData) {
   checkPage(20); addText('Topic Breakdown', M, 13, 'bold'); newLine(8)
   topicData.forEach(t => {
     checkPage(12)
-    const c = t.pct >= 70 ? [34,197,94] : t.pct >= 40 ? [245,158,11] : [239,68,68]
-    addText(`${t.topic}`, M, 10, 'normal', [15,23,42])
+    const c = t.pct >= 70 ? [39,110,50] : t.pct >= 40 ? [180,83,9] : [139,26,26]
+    addText(`${t.topic}`, M, 10, 'normal', [44,31,5])
     addText(`${t.correct}/${t.total} (${t.pct}%)`, W-M-30, 10, 'bold', c)
     newLine(7)
-    doc.setFillColor(226,232,240); doc.rect(M, y-3, W-M*2, 3,'F')
+    doc.setFillColor(232,224,196); doc.rect(M, y-3, W-M*2, 3,'F')
     doc.setFillColor(...c); doc.rect(M, y-3, (W-M*2)*(t.pct/100), 3,'F')
     newLine(6)
   })
+  for (let page=1;page<=doc.getNumberOfPages();page++){doc.setPage(page);doc.setFontSize(9);doc.setTextColor(92,74,30);doc.text('exambrain.me',M,290);doc.text(String(page),W-M,290,{align:'right'})}
   doc.save(`ExamBrain-${examContent.topic || 'Report'}-${new Date().toLocaleDateString()}.pdf`)
 }
 
@@ -148,7 +149,7 @@ export default function Report({ setScreen, onRecordStudy, user }) {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
         <h2 style={{ fontWeight: 800, fontSize: '1.4rem', color: 'var(--text-primary)' }}>Your Results</h2>
         <div style={{ display: 'flex', gap: 8 }}>
-          <button onClick={() => setShowShare(true)} style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '0.45rem 0.85rem', borderRadius: 10, border: '1px solid var(--brand-500)', background: 'rgba(79,110,247,0.1)', color: 'var(--brand-400)', fontSize: '0.8rem', fontWeight: 500, cursor: 'pointer' }}>
+          <button onClick={() => setShowShare(true)} style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '0.45rem 0.85rem', borderRadius: 10, border: '1px solid var(--brand-500)', background: 'rgba(146,64,14,0.1)', color: 'var(--brand-400)', fontSize: '0.8rem', fontWeight: 500, cursor: 'pointer' }}>
             <Share2 size={13} /> Share
           </button>
           <button onClick={handleExport} disabled={exporting} style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '0.45rem 0.85rem', borderRadius: 10, border: '1px solid var(--border-strong)', background: 'transparent', color: 'var(--text-secondary)', fontSize: '0.8rem', fontWeight: 500, cursor: 'pointer' }}>
@@ -196,7 +197,7 @@ export default function Report({ setScreen, onRecordStudy, user }) {
         <h3 style={{ fontWeight: 700, fontSize: '0.95rem', marginBottom: '0.85rem', color: 'var(--text-primary)' }}>🎯 What to Study Next</h3>
         {suggestions.map((s, i) => (
           <div key={i} style={{ display: 'flex', gap: 10, marginBottom: 8, alignItems: 'flex-start' }}>
-            <div style={{ width: 20, height: 20, borderRadius: '50%', background: 'rgba(79,110,247,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.7rem', fontWeight: 700, color: 'var(--brand-400)', flexShrink: 0 }}>{i+1}</div>
+            <div style={{ width: 20, height: 20, borderRadius: '50%', background: 'rgba(146,64,14,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.7rem', fontWeight: 700, color: 'var(--brand-400)', flexShrink: 0 }}>{i+1}</div>
             <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>{s}</p>
           </div>
         ))}
@@ -237,6 +238,14 @@ export default function Report({ setScreen, onRecordStudy, user }) {
         ))}
       </div>
 
+      <section className="card" style={{marginBottom:'1rem'}}>
+        <h3 style={{fontSize:'1.1rem'}}>Keep your progress going</h3>
+        <p style={{color:'var(--text-secondary)',margin:'.5rem 0 1rem'}}>Come back tomorrow and review the questions you missed. How was your experience today? Every honest review helps us improve.</p>
+        <div style={{display:'flex',flexWrap:'wrap',gap:10}}>
+          <button className="btn-secondary" style={{width:'auto'}} onClick={()=>setScreen('history')}>Study history</button>
+          <button className="btn-secondary" style={{width:'auto'}} onClick={()=>setScreen('reviews')}>Leave a review</button>
+        </div>
+      </section>
       {/* Actions */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
         {/* ── PHASE 4: Retry Weak Questions ── */}

@@ -1,5 +1,7 @@
 
 import { useState, useEffect, lazy, Suspense } from 'react'
+import ActivityPreference from './components/ActivityPreference'
+import useExamStore from './store/examStore'
 import AnalyticsConsent from './components/AnalyticsConsent'
 import AppErrorBoundary from './components/AppErrorBoundary'
 import Header from './components/Header'
@@ -43,6 +45,8 @@ export default function App() {
 }
 
 function AppContent() {
+  const examContent = useExamStore(s => s.examContent)
+  const answers = useExamStore(s => s.answers)
   const [view, setView] = useState(() => /^\/app\/?$/.test(window.location.pathname) ? 'app' : 'landing')
   const [screen, setScreen] = useState('home')
   const [showAuth, setShowAuth] = useState(false)
@@ -60,7 +64,7 @@ function AppContent() {
   }, [])
 
   useEffect(() => {
-    if (localStorage.getItem('exambrain-visited')) setView('app')
+    if (localStorage.getItem('exambrain-visited')) { setView('app'); if (!localStorage.getItem('exambrain-onboarded')) setShowOnboarding(true) }
   }, [])
 
   useEffect(() => {
@@ -123,14 +127,15 @@ function AppContent() {
           {showOnboarding && <Onboarding onDone={() => setShowOnboarding(false)} />}
           {showSyncBanner && <SyncBanner user={user} onMigrate={() => setShowSyncBanner(false)} />}
 
+          <ActivityPreference key={user.id} user={user} />
           <main>
             <div key={screen} className="tab-page">
               <AppErrorBoundary key={screen}><Suspense fallback={<LoadingScreen />}>
               {screen === 'admin-feedback' && <AdminFeedback user={user} />}
               {screen === 'home'       && <Home setScreen={navigate} user={user} />}
-              {screen === 'quiz'       && <Quiz setScreen={navigate} user={user} />}
-              {screen === 'flashcards' && <Flashcards setScreen={navigate} />}
-              {screen === 'report'     && <Report setScreen={navigate} onRecordStudy={recordStudy} user={user} />}
+              {screen === 'quiz' && (examContent ? <Quiz setScreen={navigate} user={user} /> : <StartStudy onStart={()=>navigate('home')} name="Quiz" />)}
+              {screen === 'flashcards' && (examContent ? <Flashcards setScreen={navigate} /> : <StartStudy onStart={()=>navigate('home')} name="Flashcards" />)}
+              {screen === 'report' && (examContent && answers.length ? <Report setScreen={navigate} onRecordStudy={recordStudy} user={user} /> : <StartStudy name="Report" onStart={()=>navigate(examContent ? 'quiz' : 'home')} report={!!examContent} />)}
               {screen === 'history'    && <History setScreen={navigate} user={user} />}
               {screen === 'reviews'    && <ReviewSection user={user} onUnseenChange={setUnseenReplies} />}
               </Suspense></AppErrorBoundary>
@@ -144,3 +149,5 @@ function AppContent() {
     </div>
   )
 }
+
+function StartStudy({name,onStart,report=false}) { return <section className="card" style={{margin:'1.25rem',padding:'2rem',textAlign:'center'}}><h2>{name} starts here</h2><p style={{margin:'1rem 0',color:'var(--text-secondary)'}}>{report?'Complete a quiz to see your results.':'Generate a study kit from your notes first. You can load sample notes to try it.'}</p><button className="btn-primary" style={{width:'auto'}} onClick={onStart}>{report?'Start quiz':'Go to Notes'}</button><p style={{marginTop:14}}><a href="/tools.html" style={{color:'var(--brand-500)'}}>Try no-AI study tools</a></p></section> }

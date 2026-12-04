@@ -51,10 +51,10 @@ const C = {
 const T = {
   en: {
     nav: 'Open App',
-    tag: 'Free to get started',
+    tag: 'Free study tools · Learn at your pace',
     h1a: 'Turn your notes into',
     h1b: 'an exam toolkit.',
-    sub: 'Paste any lecture notes. Get quizzes, flashcards, and a full score report — in seconds.',
+    sub: 'Turn lecture notes or a PDF into 20 MCQs, 7 written questions and 20 flashcards. Practise, review mistakes and come back stronger.',
     cta: 'Get Started',
     ghost: 'See how it works',
     how_l: 'HOW IT WORKS',
@@ -200,6 +200,13 @@ const t = T.en
         </div>
       </section>
 
+      <section style={{...S,paddingTop:'1.5rem',paddingBottom:'2rem',textAlign:'center'}}>
+        <div style={{border:'1px solid '+C.border,borderRadius:18,background:C.cream2,padding:'1.5rem'}}>
+          <p style={lbl}>TRY BEFORE SIGNING UP</p><h2 style={{...H2,fontSize:'clamp(1.5rem,4vw,2rem)'}}>See a real practice example.</h2>
+          <p style={{...sub,margin:'0.6rem auto 1rem'}}>Try an example quiz, flip a sample flashcard or start a focus timer. No account or AI request needed.</p>
+          <a href="/tools.html" style={{display:'inline-block',background:C.accent,color:'white',padding:'.75rem 1.25rem',borderRadius:9,textDecoration:'none',fontFamily:'system-ui',fontWeight:600}}>Try free study tools →</a>
+        </div>
+      </section>
       {/* SOCIAL PROOF BAR - Modified: Removed "No signup required" and "Works offline" */}
       <div style={{ borderTop: `1px solid ${C.border}`, borderBottom: `1px solid ${C.border}`, background: C.cream2, padding: '0.9rem 1.5rem' }}>
         <div style={{ maxWidth: 860, margin: '0 auto', display: 'flex', gap: 32, justifyContent: 'center', flexWrap: 'wrap' }}>

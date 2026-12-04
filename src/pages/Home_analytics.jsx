@@ -172,6 +172,15 @@ export default function Home({ setScreen, user }) {
         </div>
       )}
 
+      {!examContent && <section className="card" style={{margin:'1rem 1rem',padding:'1rem'}}>
+        <h3 style={{fontSize:'1.1rem'}}>Start here</h3>
+        <p style={{fontSize:'.95rem',color:'var(--text-secondary)',margin:'.5rem 0 1rem'}}>Add notes, then select Generate Exam Prep to unlock Quiz and Cards. Finish a quiz to see your report. Already studied? Revisit your History.</p>
+        <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
+          <button className="btn-secondary" style={{width:'auto'}} disabled={isGenerating||parsing} onClick={()=>{setNotes(SAMPLE_NOTES);setGenerateError(null)}}>Load example notes</button>
+          <button className="btn-secondary" style={{width:'auto'}} onClick={()=>setScreen('history')}>Study history</button>
+          <a href="/tools.html" className="btn-secondary" style={{width:'auto',textDecoration:'none'}}>Free study tools</a>
+        </div>
+      </section>}
       {/* Stats row */}
       {!examContent && (
         <div className="workspace-stats">
@@ -277,6 +286,7 @@ export default function Home({ setScreen, user }) {
         {generateError && (
           <div className="animate-slideDown" style={{ background: 'rgba(139,26,26,0.07)', border: '1px solid rgba(139,26,26,0.2)', borderRadius: 10, padding: '0.75rem 1rem', marginBottom: '1rem' }}>
             <p style={{ fontSize: '0.85rem', color: 'var(--danger)', fontFamily: 'system-ui' }}>{generateError}</p>
+            <a href="/tools.html" style={{display:'inline-block',marginTop:8,color:'var(--brand-500)'}}>Keep studying with no-AI tools →</a>
           </div>
         )}
 

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowRight, ChevronDown, BookOpen, Layers, PenLine, CalendarDays, FileText } from 'lucide-react'
+import { ArrowRight, ChevronDown, BookOpen, Layers, PenLine, CalendarDays, FileText, Github, Linkedin, GraduationCap, ExternalLink } from 'lucide-react'
 import { loadVanta, initBirds } from '../utils/vanta'
 
 function useInView(threshold = 0.1) {
@@ -329,6 +329,24 @@ const t = T.en
         </FadeIn>
       </section>
 
+      <section style={S} aria-labelledby="founder-title">
+        <div className="founder-grid">
+          <article className="founder-card">
+            <p className="founder-kicker">THE PERSON BEHIND EXAMBRAIN</p>
+            <div className="founder-identity"><span className="founder-monogram" aria-hidden="true">NP</span><div><h2 id="founder-title">Nikki Pandey</h2><p><GraduationCap size={17}/> Third-year B.Sc. IT student · Independent developer</p></div></div>
+            <p>I built ExamBrain independently to make exam preparation simpler and more accessible. As a student, I wanted a practical way to turn study material into questions, revise difficult topics and build better study habits.</p>
+            <p>ExamBrain is an open-source project. Feedback from learners helps me improve it, one update at a time.</p>
+            <div className="founder-actions"><a href="https://github.com/nikkipandey-8599/exambrain" target="_blank" rel="noopener noreferrer"><Github size={18}/> Source code <ExternalLink size={13}/></a><a href="https://www.linkedin.com/in/nikki-pandey-b26400345/" target="_blank" rel="noopener noreferrer"><Linkedin size={18}/> Connect on LinkedIn <ExternalLink size={13}/></a></div>
+          </article>
+          <article className="sister-project-card">
+            <p className="founder-kicker">ALSO BUILT BY ME</p>
+            <span className="sister-project-icon"><BookOpen size={28}/></span>
+            <h2>NotesHub</h2><p>Find study notes, share your own and learn with others. Use relevant notes in ExamBrain to make your own practice kit.</p>
+            <a href="https://noteshub.tech/?utm_source=exambrain&utm_medium=referral&utm_campaign=sister_project" target="_blank" rel="noopener noreferrer">Explore NotesHub <ArrowRight size={18}/></a>
+            <small>Two independent projects. One goal: easier studying.</small>
+          </article>
+        </div>
+      </section>
       {/* FOOTER */}
       <footer style={{ borderTop: `1px solid ${C.border}`, padding: '1.75rem 1.5rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -339,6 +357,7 @@ const t = T.en
           </span>
         </div>
         <div style={{ display: 'flex', gap: 20, flexWrap: 'wrap' }}>
+          <a href="https://noteshub.tech/?utm_source=exambrain&utm_medium=referral&utm_campaign=footer" target="_blank" rel="noopener noreferrer" style={{fontSize:'0.82rem',color:C.accent,fontFamily:'system-ui'}}>NotesHub</a>
           <a href="/about.html" style={{ fontSize: '0.82rem', color: C.accent, fontFamily: 'system-ui' }}>About</a>
           <a href="/privacy.html" style={{ fontSize: '0.82rem', color: C.accent, fontFamily: 'system-ui' }}>Privacy</a>
           <a href="/terms.html" style={{ fontSize: '0.82rem', color: C.accent, fontFamily: 'system-ui' }}>Terms</a>

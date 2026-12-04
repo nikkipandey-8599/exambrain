@@ -9,7 +9,7 @@ create table if not exists public.product_email_preferences (
 alter table public.product_email_preferences enable row level security;
 revoke all on public.product_email_preferences from public,anon,authenticated;
 grant select on public.product_email_preferences to authenticated;
-grant insert(user_id,email,subscribed),update(email,subscribed) on public.product_email_preferences to authenticated;
+grant insert(user_id,email,subscribed),update(user_id,email,subscribed) on public.product_email_preferences to authenticated;
 drop policy if exists email_own_read on public.product_email_preferences;
 create policy email_own_read on public.product_email_preferences for select to authenticated using ((select auth.uid())=user_id);
 drop policy if exists email_own_insert on public.product_email_preferences;

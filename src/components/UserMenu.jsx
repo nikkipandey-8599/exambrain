@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from 'react'
-import { LogOut, User, Cloud } from 'lucide-react'
+import { LogOut, User, Cloud, Settings } from 'lucide-react'
 
-export default function UserMenu({ user, onSignOut, onShowAuth }) {
+export default function UserMenu({ user, onSignOut, onShowAuth, onSettings }) {
   const [open, setOpen] = useState(false)
   const ref = useRef()
 
@@ -33,7 +33,7 @@ export default function UserMenu({ user, onSignOut, onShowAuth }) {
   return (
     <div ref={ref} style={{ position: 'relative' }}>
       <button
-        onClick={() => setOpen(o => !o)}
+        aria-label="Account menu" aria-expanded={open} onClick={() => setOpen(o => !o)}
         style={{
           display: 'flex', alignItems: 'center', gap: 6,
           background: 'none', border: 'none', cursor: 'pointer', padding: 0
@@ -62,6 +62,7 @@ export default function UserMenu({ user, onSignOut, onShowAuth }) {
               <p style={{ fontSize: '0.72rem', color: 'var(--success)' }}>Cloud sync active</p>
             </div>
           </div>
+          <button className="account-menu-settings" onClick={() => {setOpen(false);onSettings?.()}}><Settings size={15}/> Account settings</button>
           <button
             onClick={() => { setOpen(false); onSignOut() }}
             style={{

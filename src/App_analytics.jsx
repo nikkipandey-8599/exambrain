@@ -121,6 +121,7 @@ function AppContent() {
             user={user}
             onSignOut={signOut}
             onShowAuth={() => setShowAuth(true)}
+            onSettings={() => navigate('settings')}
           /></div>
           <div className="study-content">
           <InstallBanner />
@@ -128,9 +129,13 @@ function AppContent() {
           {showOnboarding && <Onboarding onDone={() => setShowOnboarding(false)} />}
           {showSyncBanner && <SyncBanner user={user} onMigrate={() => setShowSyncBanner(false)} />}
 
-          <ActivityPreference key={user.id} user={user} />
-          <EmailPreference key={'email-'+user.id} user={user} />
           <main>
+            <section className="page account-settings" hidden={screen !== 'settings'} aria-labelledby="account-settings-title">
+              <div className="account-settings-heading"><div><p className="settings-eyebrow">YOUR ACCOUNT</p><h1 id="account-settings-title">Account settings</h1><p>Choose what you share and how we stay in touch. Both options are voluntary.</p></div><button className="btn-secondary" onClick={()=>navigate('home')}>Back to Notes</button></div>
+              <ActivityPreference key={user.id} user={user} />
+              {screen === 'settings' && <EmailPreference key={'email-'+user.id} user={user} />}
+              <div className="settings-links"><a href="/privacy.html">Privacy policy</a><a href="/contact.html">Get help</a></div>
+            </section>
             <div key={screen} className="tab-page">
               <AppErrorBoundary key={screen}><Suspense fallback={<LoadingScreen />}>
               {screen === 'admin-feedback' && <AdminFeedback user={user} />}

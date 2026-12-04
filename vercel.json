@@ -9,6 +9,9 @@
     },
     "api/ocr.js": {
       "maxDuration": 30
+    },
+    "api/admin-activity.js": {
+      "maxDuration": 30
     }
   },
   "headers": [

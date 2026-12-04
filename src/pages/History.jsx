@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { removeSessionSchedule, clearReviewSchedule } from '../utils/revisionSchedule.js'
 import useExamStore from '../store/examStore'
 import { localDateKey, studyKey } from '../hooks/useStreak'
 import { Trash2, RefreshCw, BookOpen, CreditCard } from 'lucide-react'
@@ -118,6 +119,7 @@ export default function History({ setScreen, user }) {
       if (typeof id !== 'string') throw new Error('Legacy record requires review')
       await cloudDeleteSession(user.id, id)
       await deleteSession(user.id, id)
+      removeSessionSchedule(user.id,id)
       setSessions(s => s.filter(x => x.id !== id))
       showToast.success('Session deleted')
     } catch { showToast.error('Could not delete session safely. Please try again online.') }
@@ -131,6 +133,7 @@ export default function History({ setScreen, user }) {
         await cloudDeleteSession(user.id, session.id)
         await deleteSession(user.id, session.id)
       }
+      clearReviewSchedule(user.id)
       setSessions([]); setConfirmClear(false)
       showToast.info('Local sessions and matching cloud copies cleared')
     } catch { showToast.error('Some sessions could not be deleted. Please try again.'); await load() }

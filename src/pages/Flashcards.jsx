@@ -4,16 +4,35 @@ import useExamStore from '../store/examStore'
 import { useKeyboard } from '../hooks/useKeyboard'
 import { haptic } from '../utils/haptics'
 import { showToast } from '../components/Toast'
+import { readReviewSchedule, saveReviewRating, cardKey, isDue } from '../utils/revisionSchedule.js'
 import EmptyState from '../components/EmptyState'
 
-export default function Flashcards({ setScreen }) {
-  const { examContent, currentCardIndex, isCardFlipped, masteredCards, shuffledCards, isShuffled,
+export default function Flashcards({ setScreen, user }) {
+  const { sessionId, examContent, currentCardIndex, isCardFlipped, masteredCards, shuffledCards, isShuffled,
     nextCard, prevCard, goToCard, flipCard, markMastered, shuffleCards, resetCards } = useExamStore()
   const [speaking, setSpeaking] = useState(false)
+  const [schedule, setSchedule] = useState(() => readReviewSchedule(user?.id))
+  const [ratingMessage, setRatingMessage] = useState('')
+  useEffect(() => { setRatingMessage('') }, [currentCardIndex, sessionId])
+  useEffect(() => { setSchedule(readReviewSchedule(user?.id)) }, [user?.id, sessionId])
 
   useEffect(() => () => window.speechSynthesis?.cancel(), [])
   const cards = shuffledCards || examContent?.flashcards || []
   const card = cards[currentCardIndex]
+  const dueCount = cards.filter(c => isDue(schedule[cardKey(sessionId,c.id)])).length
+  function rate(rating) {
+    if (!user?.id || !sessionId || !card || !isCardFlipped) return
+    try {
+      const updated = saveReviewRating(user.id, sessionId, card.id, rating)
+      setSchedule(updated)
+      const due = updated[cardKey(sessionId,card.id)].due
+      setRatingMessage('Next review: '+new Date(due).toLocaleString())
+    } catch { setRatingMessage('Unable to save revision progress on this device.') }
+  }
+  function jumpDue() {
+    const idx = cards.findIndex(c => isDue(schedule[cardKey(sessionId,c.id)]))
+    if (idx >= 0) goToCard(idx)
+  }
   useKeyboard({
     ' ': () => { flipCard(); haptic('light') },
     ArrowRight: () => { nextCard(); haptic('light') },
@@ -73,7 +92,7 @@ export default function Flashcards({ setScreen }) {
           <button onClick={isShuffled ? resetCards : shuffleCards} style={{
             display: 'flex', alignItems: 'center', gap: 5, padding: '0.4rem 0.85rem',
             borderRadius: 8, border: `1px solid ${isShuffled ? 'var(--brand-500)' : 'var(--border-strong)'}`,
-            background: isShuffled ? 'rgba(79,110,247,0.1)' : 'transparent',
+            background: isShuffled ? 'rgba(146,64,14,0.1)' : 'transparent',
             color: isShuffled ? 'var(--brand-400)' : 'var(--text-secondary)',
             fontSize: '0.8rem', fontWeight: 500, cursor: 'pointer', transition: 'all 0.2s'
           }}>
@@ -130,10 +149,10 @@ export default function Flashcards({ setScreen }) {
             position: 'absolute', inset: 0, backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden',
             transform: 'rotateY(180deg)', borderRadius: 20,
             border: `2px solid ${isMastered ? 'var(--success)' : 'var(--brand-500)'}`,
-            background: isMastered ? 'rgba(34,197,94,0.05)' : 'rgba(79,110,247,0.05)',
+            background: isMastered ? 'rgba(34,197,94,0.05)' : 'rgba(146,64,14,0.05)',
             display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '1.75rem'
           }}>
-            <span className="badge" style={{ background: 'rgba(79,110,247,0.12)', color: 'var(--brand-400)', marginBottom: 16, fontSize: '0.65rem', letterSpacing: '0.07em' }}>
+            <span className="badge" style={{ background: 'rgba(146,64,14,0.12)', color: 'var(--brand-400)', marginBottom: 16, fontSize: '0.65rem', letterSpacing: '0.07em' }}>
               ANSWER
             </span>
             <p style={{ fontSize: '1rem', textAlign: 'center', lineHeight: 1.7, color: 'var(--text-primary)' }}>{card?.back}</p>
@@ -148,7 +167,7 @@ export default function Flashcards({ setScreen }) {
           flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6,
           padding: '0.65rem', borderRadius: 12,
           border: `1px solid ${speaking ? 'var(--brand-500)' : 'var(--border-strong)'}`,
-          background: speaking ? 'rgba(79,110,247,0.1)' : 'transparent',
+          background: speaking ? 'rgba(146,64,14,0.1)' : 'transparent',
           color: speaking ? 'var(--brand-400)' : 'var(--text-secondary)',
           fontWeight: 500, fontSize: '0.85rem', cursor: 'pointer', transition: 'all 0.2s'
         }}>
@@ -170,6 +189,16 @@ export default function Flashcards({ setScreen }) {
         )}
       </div>
 
+      {user?.id && sessionId && <section className="card revision-rating">
+        <div className="revision-heading"><div><h3>Spaced repetition</h3><p>{dueCount} of {cards.length} cards ready for review on this device.</p></div><button className="btn-secondary" disabled={!dueCount} onClick={jumpDue}>Review a due card</button></div>
+        <p>{isCardFlipped ? 'How well did you recall this answer?' : 'Reveal the answer before rating your recall.'}</p>
+        <div className="revision-actions">
+          <button className="btn-secondary" disabled={!isCardFlipped} onClick={()=>rate('again')}>Again · 10 min</button>
+          <button className="btn-secondary" disabled={!isCardFlipped} onClick={()=>rate('hard')}>Hard · 1 day</button>
+          <button className="btn-primary" disabled={!isCardFlipped} onClick={()=>rate('good')}>Good · longer interval</button>
+        </div>
+        {ratingMessage && <p role="status">{ratingMessage}</p>}
+      </section>}
       {/* Prev/Next */}
       <div style={{ display: 'flex', gap: 10, marginBottom: '1.25rem' }}>
         <button className="btn-secondary" onClick={() => { prevCard(); haptic('light') }} aria-label="Previous"

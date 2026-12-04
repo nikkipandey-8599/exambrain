@@ -12,6 +12,11 @@ grant insert(user_id,activity_day) on public.daily_account_activity to authentic
 drop policy if exists activity_own_today on public.daily_account_activity;
 create policy activity_own_today on public.daily_account_activity for insert to authenticated
 with check ((select auth.uid())=user_id and activity_day=((now() at time zone 'utc')::date));
+grant select,delete on public.daily_account_activity to authenticated;
+drop policy if exists activity_own_read on public.daily_account_activity;
+create policy activity_own_read on public.daily_account_activity for select to authenticated using ((select auth.uid())=user_id);
+drop policy if exists activity_own_delete on public.daily_account_activity;
+create policy activity_own_delete on public.daily_account_activity for delete to authenticated using ((select auth.uid())=user_id);
 commit;
 -- Service role reads through the server endpoint, never in the browser.
 -- Set EXAMBRAIN_ADMIN_USER_ID to the verified administrator's auth UUID, server only.

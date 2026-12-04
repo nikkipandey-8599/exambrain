@@ -1,5 +1,6 @@
 
 import { useState, useEffect, lazy, Suspense } from 'react'
+import EmailPreference from './components/EmailPreference'
 import ActivityPreference from './components/ActivityPreference'
 import useExamStore from './store/examStore'
 import AnalyticsConsent from './components/AnalyticsConsent'
@@ -128,13 +129,14 @@ function AppContent() {
           {showSyncBanner && <SyncBanner user={user} onMigrate={() => setShowSyncBanner(false)} />}
 
           <ActivityPreference key={user.id} user={user} />
+          <EmailPreference key={'email-'+user.id} user={user} />
           <main>
             <div key={screen} className="tab-page">
               <AppErrorBoundary key={screen}><Suspense fallback={<LoadingScreen />}>
               {screen === 'admin-feedback' && <AdminFeedback user={user} />}
               {screen === 'home'       && <Home setScreen={navigate} user={user} />}
               {screen === 'quiz' && (examContent ? <Quiz setScreen={navigate} user={user} /> : <StartStudy onStart={()=>navigate('home')} name="Quiz" />)}
-              {screen === 'flashcards' && (examContent ? <Flashcards setScreen={navigate} /> : <StartStudy onStart={()=>navigate('home')} name="Flashcards" />)}
+              {screen === 'flashcards' && (examContent ? <Flashcards setScreen={navigate} user={user} /> : <StartStudy onStart={()=>navigate('home')} name="Flashcards" />)}
               {screen === 'report' && (examContent && answers.length ? <Report setScreen={navigate} onRecordStudy={recordStudy} user={user} /> : <StartStudy name="Report" onStart={()=>navigate(examContent ? 'quiz' : 'home')} report={!!examContent} />)}
               {screen === 'history'    && <History setScreen={navigate} user={user} />}
               {screen === 'reviews'    && <ReviewSection user={user} onUnseenChange={setUnseenReplies} />}

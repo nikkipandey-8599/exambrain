@@ -1,3 +1,4 @@
+import DailyRevision from '../components/DailyRevision'
 import GenerationFeedback from '../components/GenerationFeedback'
 import { useState, useRef, useEffect } from 'react'
 import { Upload, X, ChevronDown, ChevronUp, Zap, BookOpen } from 'lucide-react'
@@ -181,6 +182,7 @@ export default function Home({ setScreen, user }) {
           <a href="/tools.html" className="btn-secondary" style={{width:'auto',textDecoration:'none'}}>Free study tools</a>
         </div>
       </section>}
+      <DailyRevision key={user.id} user={user} setScreen={setScreen} />
       {/* Stats row */}
       {!examContent && (
         <div className="workspace-stats">

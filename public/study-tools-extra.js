@@ -1,7 +1,21 @@
-import {analyzeNotes,daysUntil} from './study-algorithms.js'
+import {analyzeNotes,daysUntil,makeBlanks,blankMatches} from './study-algorithms.js'
 const $=id=>document.getElementById(id), key='exambrain-public-plan-v1'
 let tasks=[];try{const saved=JSON.parse(localStorage.getItem(key)||'null');if(saved&&Array.isArray(saved.tasks)){$('plan-save').checked=true;$('exam-date').value=typeof saved.date==='string'?saved.date:'';tasks=saved.tasks.filter(t=>t&&typeof t.text==='string').slice(0,10).map(t=>({text:t.text.slice(0,150),done:!!t.done}))}}catch{}
 function persist(){try{if($('plan-save').checked)localStorage.setItem(key,JSON.stringify({date:$('exam-date').value,tasks}));else localStorage.removeItem(key)}catch{$('plan-status').textContent='Browser storage unavailable; plan stays in this tab.'}}
 function render(){const n=daysUntil($('exam-date').value);$('countdown').textContent=n===null?'Choose an exam date.':n<0?'Exam date passed.':n===0?'Your exam is today.':n+' day'+(n===1?'':'s')+' until your exam.';const ul=$('task-list');ul.replaceChildren();tasks.forEach((t,i)=>{const li=document.createElement('li'),label=document.createElement('label'),check=document.createElement('input'),remove=document.createElement('button');check.type='checkbox';check.checked=t.done;check.onchange=()=>{t.done=check.checked;render();persist()};label.append(check,document.createTextNode(' '+t.text+' '));remove.type='button';remove.textContent='Remove';remove.setAttribute('aria-label','Remove '+t.text);remove.onclick=()=>{tasks.splice(i,1);render();persist()};li.append(label,remove);ul.append(li)});$('plan-status').textContent=tasks.length?tasks.filter(t=>t.done).length+'/'+tasks.length+' tasks complete.':''}
 $('exam-date').onchange=()=>{render();persist()};$('plan-save').onchange=persist;$('task-add').onclick=()=>{const text=$('task-text').value.trim();if(!text||tasks.length>=10){$('plan-status').textContent='Enter a task; maximum ten tasks.';return}tasks.push({text,done:false});$('task-text').value='';render();persist()};$('task-text').addEventListener('keydown',e=>{if(e.key==='Enter')$('task-add').click()});$('plan-clear').onclick=()=>{tasks=[];$('exam-date').value='';$('plan-save').checked=false;render();persist()};render()
 $('analyze').onclick=()=>{const text=$('analysis-input').value.trim();if(!text){$('analysis-status').textContent='Paste notes first.';$('keywords').textContent=$('summary').textContent='';return}const result=analyzeNotes(text);$('keywords').textContent=result.terms.map(([w,n])=>w+' ('+n+')').join(' · ')||'No frequent content terms found.';$('summary').textContent=result.summary.join('\n\n');$('analysis-status').textContent='Analysis complete. Check the selected sentences against your notes.'};$('analysis-clear').onclick=()=>{$('analysis-input').value='';$('keywords').textContent=$('summary').textContent=$('analysis-status').textContent=''}
+
+let blanks=[],blankIndex=0,correct=0,answered=false
+function showBlank(){
+  const q=blanks[blankIndex]
+  $('blank-play').hidden=!q
+  if(!q){$('blank-status').textContent=blanks.length?'Complete: '+correct+'/'+blanks.length+' correct on first attempt.':'No usable sentences found. Try a longer set of notes.';return}
+  answered=false;$('blank-progress').textContent='Question '+(blankIndex+1)+' of '+blanks.length
+  $('blank-question').textContent=q.question;$('blank-input').value='';$('blank-feedback').textContent=''
+  $('blank-check').disabled=$('blank-reveal').disabled=false;$('blank-next').disabled=true
+}
+function answerBlank(reveal){if(answered||!blanks[blankIndex])return;const value=$('blank-input').value.trim();if(!reveal&&!value){$('blank-feedback').textContent='Enter a word first.';return}answered=true;const match=!reveal&&blankMatches(value,blanks[blankIndex].answer);if(match)correct++;$('blank-feedback').textContent=match?'Correct!':'Source answer: '+blanks[blankIndex].answer;$('blank-check').disabled=$('blank-reveal').disabled=true;$('blank-next').disabled=false}
+$('blank-build').onclick=()=>{blanks=makeBlanks($('blank-notes').value);blankIndex=correct=0;$('blank-status').textContent=blanks.length?'Practice ready.':'';showBlank()}
+$('blank-check').onclick=()=>answerBlank(false);$('blank-reveal').onclick=()=>answerBlank(true);$('blank-next').onclick=()=>{if(answered){blankIndex++;showBlank()}}
+$('blank-input').addEventListener('keydown',e=>{if(e.key==='Enter'&&!answered)answerBlank(false)})

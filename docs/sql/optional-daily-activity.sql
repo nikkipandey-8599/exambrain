@@ -13,6 +13,7 @@ drop policy if exists activity_own_today on public.daily_account_activity;
 create policy activity_own_today on public.daily_account_activity for insert to authenticated
 with check ((select auth.uid())=user_id and activity_day=((now() at time zone 'utc')::date));
 grant select,delete on public.daily_account_activity to authenticated;
+grant select on public.daily_account_activity to service_role;
 drop policy if exists activity_own_read on public.daily_account_activity;
 create policy activity_own_read on public.daily_account_activity for select to authenticated using ((select auth.uid())=user_id);
 drop policy if exists activity_own_delete on public.daily_account_activity;

@@ -8,4 +8,4 @@
 - Review ad placement manually and avoid misleading placements or incentivized clicks. Do not enable ads automatically before approval.
 - Google documentation: https://support.google.com/adsense/answer/7584263 and https://support.google.com/adsense/answer/13554116
 
-No ad code, publisher ID or ads.txt has been invented or activated. No revenue is guaranteed. The existing free study kit quantities stay unchanged.
+Owner-provided publisher ID is configured in the homepage verification meta tag and public/ads.txt. Select Meta tag or Ads.txt snippet in AdSense after production deployment. No ad-serving script is activated. No revenue is guaranteed. The existing free study kit quantities stay unchanged.

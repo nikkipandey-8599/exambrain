@@ -203,7 +203,7 @@ const t = T.en
       {/* SOCIAL PROOF BAR - Modified: Removed "No signup required" and "Works offline" */}
       <div style={{ borderTop: `1px solid ${C.border}`, borderBottom: `1px solid ${C.border}`, background: C.cream2, padding: '0.9rem 1.5rem' }}>
         <div style={{ maxWidth: 860, margin: '0 auto', display: 'flex', gap: 32, justifyContent: 'center', flexWrap: 'wrap' }}>
-          {['Free forever', 'Open source', 'AI-powered'].map(s => (
+          {['Free to use', 'Open source', 'AI-powered'].map(s => (
             <span key={s} style={{ fontSize: '0.78rem', color: C.brownM, fontFamily: 'system-ui', display: 'flex', alignItems: 'center', gap: 6 }}>
               <span style={{ width: 4, height: 4, borderRadius: '50%', background: C.accentL, display: 'inline-block' }} />
               {s}
@@ -319,10 +319,15 @@ const t = T.en
           <LogoMark size={22} />
           <span style={{ fontSize: '0.9rem', fontWeight: 700, color: C.accent, fontFamily: 'Georgia,serif' }}>ExamBrain</span>
           <span style={{ fontSize: '0.75rem', color: C.brownL, fontFamily: 'system-ui' }}>
-            · Built by <a href="https://github.com/nikkipandey-8599" target="_blank" rel="noreferrer" style={{ color: C.brown }}>Nikki Pandey</a> · MIT License · Free forever
+            · Built by <a href="https://github.com/nikkipandey-8599" target="_blank" rel="noreferrer" style={{ color: C.brown }}>Nikki Pandey</a> · MIT License · Free to use
           </span>
         </div>
-        <div style={{ display: 'flex', gap: 20 }}>
+        <div style={{ display: 'flex', gap: 20, flexWrap: 'wrap' }}>
+          <a href="/about.html" style={{ fontSize: '0.82rem', color: C.accent, fontFamily: 'system-ui' }}>About</a>
+          <a href="/privacy.html" style={{ fontSize: '0.82rem', color: C.accent, fontFamily: 'system-ui' }}>Privacy</a>
+          <a href="/terms.html" style={{ fontSize: '0.82rem', color: C.accent, fontFamily: 'system-ui' }}>Terms</a>
+          <a href="/contact.html" style={{ fontSize: '0.82rem', color: C.accent, fontFamily: 'system-ui' }}>Contact</a>
+          <button onClick={() => window.dispatchEvent(new Event('exambrain-analytics-settings'))} style={{ fontSize:'0.82rem',color:C.accent,background:'none',border:0 }}>Analytics settings</button>
           <a href="https://github.com/nikkipandey-8599/exambrain" target="_blank" rel="noreferrer" style={{ fontSize: '0.82rem', color: C.brownL, textDecoration: 'none', fontFamily: 'system-ui' }}>GitHub</a>
           <button onClick={onEnterApp} style={{ fontSize: '0.82rem', color: C.brownL, background: 'none', border: 'none', cursor: 'pointer', fontFamily: 'system-ui' }}>Try App</button>
         </div>

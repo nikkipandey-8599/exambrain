@@ -1,5 +1,6 @@
 
 import { useState, useEffect, lazy, Suspense } from 'react'
+import AnalyticsConsent from './components/AnalyticsConsent'
 import AppErrorBoundary from './components/AppErrorBoundary'
 import Header from './components/Header'
 import BottomNav from './components/BottomNav'
@@ -38,7 +39,7 @@ function LoadingScreen() {
 document.documentElement.setAttribute('data-theme', 'light')
 
 export default function App() {
-  return <AppErrorBoundary><Suspense fallback={<LoadingScreen />}><AppContent /></Suspense></AppErrorBoundary>
+  return <AppErrorBoundary><Suspense fallback={<LoadingScreen />}><AppContent /><AnalyticsConsent /></Suspense></AppErrorBoundary>
 }
 
 function AppContent() {

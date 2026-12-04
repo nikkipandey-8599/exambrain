@@ -429,8 +429,8 @@ export default function Auth({ onBack, mandatory = false }) {
         {/* Terms */}
         <p style={{ textAlign: 'center', marginTop: 10, fontSize: '0.7rem', color: C.brownL, fontFamily: 'system-ui', lineHeight: 1.5 }}>
           By continuing you agree to our{' '}
-          <span style={{ color: C.accent, cursor: 'pointer' }}>Terms</span> and{' '}
-          <span style={{ color: C.accent, cursor: 'pointer' }}>Privacy Policy</span>.
+          <a href="/terms.html" target="_blank" rel="noopener noreferrer" style={{ color: C.accent }}>Terms</a> and{' '}
+          <a href="/privacy.html" target="_blank" rel="noopener noreferrer" style={{ color: C.accent }}>Privacy Policy</a>.
         </p>
 
         {/* Back button */}

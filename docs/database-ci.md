@@ -1,0 +1,3 @@
+# Isolated release verification
+The GitHub Actions workflow uses a disposable PostgreSQL 17 service with synthetic accounts and simulated JWT claims, not any hosted Supabase credentials. It applies the two actual schema scripts and tests owner operations, cross-account and anonymous denial, duplicate/date restrictions and service-role reading. It does not verify real Supabase REST/JWT behavior or pg_cron scheduling. Those still require staging and post-migration verification. The app job installs locked dependencies, tests, audits and builds. No deployment or email action is included.
+Do not run tests/sql/bootstrap.sql on any real Supabase project. Standard hosted runners for this public repository are intended to avoid a paid staging branch.

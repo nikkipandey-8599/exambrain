@@ -1,0 +1,56 @@
+name: Release verification
+on:
+  push:
+    branches: [release-3.0-hardening]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  app:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm audit --omit=dev
+      - run: npm run build
+  database:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: local-test-only
+          POSTGRES_DB: exambrain_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d exambrain_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: localhost
+      PGPORT: '5432'
+      PGUSER: postgres
+      PGPASSWORD: local-test-only
+      PGDATABASE: exambrain_test
+      PGTZ: UTC
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check PostgreSQL client
+        run: psql --version
+      - name: Apply migrations to synthetic database
+        run: |
+          psql -v ON_ERROR_STOP=1 -f tests/sql/bootstrap.sql
+          psql -v ON_ERROR_STOP=1 -f docs/sql/optional-daily-activity.sql
+          psql -v ON_ERROR_STOP=1 -f docs/sql/product-email-preferences.sql
+      - name: Verify access policies
+        run: psql -v ON_ERROR_STOP=1 -f tests/sql/preferences-rls.sql

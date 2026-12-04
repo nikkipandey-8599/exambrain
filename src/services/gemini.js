@@ -1,6 +1,7 @@
 import { gradeOffline } from '../utils/helpers'
 import { authHeaders } from '../utils/authHeader'
 
+import { createRetryGate, retryDelayMs } from '../utils/aiRetry.js'
 import { validExam, validGrade } from '../utils/aiValidation.js'
 
 const AI_URL = '/api/generate'
@@ -22,35 +23,54 @@ const inFlight = new Map()
 const cache = new Map()
 let activeToken = ''
 const TTL = 10 * 60 * 1000
+const retryGate = createRetryGate()
+let cacheEpoch = 0
+
+export function clearAIRequestState() {
+  cacheEpoch++
+  activeToken = ''
+  cache.clear()
+  inFlight.clear()
+  retryGate.clear()
+}
 
 async function callAI(prompt, maxTokens = 8192, kind) {
   const headers = await authHeaders()
   const token = headers.Authorization || headers.authorization || ''
   if (!token) throw aiError('Please sign in again to use AI features.', 401)
-  if (activeToken !== token) { cache.clear(); activeToken = token }
+  if (activeToken !== token) { clearAIRequestState(); activeToken = token }
+  const epoch = cacheEpoch
   const key = JSON.stringify([token, prompt, maxTokens, kind])
   const cached = cache.get(key)
   if (cached && cached.until > Date.now()) return cached.text
   cache.delete(key)
   if (inFlight.has(key)) return inFlight.get(key)
+  const blocked = retryGate.get()
+  if (blocked) throw aiError(blocked.message, blocked.status)
   const task = requestAI(prompt, maxTokens, headers, kind).then(text => {
     const value = safeParseJSON(text)
     if (!(kind === 'exam' ? validExam(value) : validGrade(value))) throw new Error('Invalid AI response')
-    if (activeToken === token) {
+    if (activeToken === token && epoch === cacheEpoch) {
       if (cache.size >= 12) cache.delete(cache.keys().next().value)
       cache.set(key, {text, until: Date.now() + TTL})
     }
     return text
+  }).catch(err => {
+    if (epoch === cacheEpoch && activeToken === token && err.retryMs) retryGate.block(err.status, err.message, err.retryMs)
+    throw err
   })
   inFlight.set(key, task)
-  try { return await task } finally { inFlight.delete(key) }
+  try { return await task } finally { if (inFlight.get(key) === task) inFlight.delete(key) }
 }
 
 async function requestAI(prompt, maxTokens, headers, kind) {
   let res
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), 125000)
   try {
     res = await fetch(AI_URL, {
       method: 'POST',
+      signal: controller.signal,
       headers: { 'Content-Type': 'application/json', ...headers },
       body: JSON.stringify({
         messages: [{ role: 'user', content: prompt }],
@@ -62,7 +82,7 @@ async function requestAI(prompt, maxTokens, headers, kind) {
     })
   } catch {
     throw aiError('Could not reach ExamBrain. Check your internet connection and try again.', 0)
-  }
+  } finally { clearTimeout(timer) }
 
   let data = null
   try {
@@ -77,10 +97,12 @@ async function requestAI(prompt, maxTokens, headers, kind) {
       429: 'You are sending requests too quickly. Please wait a moment and try again.',
       503: 'AI is temporarily unavailable. Please try again in a few minutes.'
     }
-    throw aiError(
+    const error = aiError(
       data?.error?.message || fallbackMessages[res.status] || `AI request failed (${res.status})`,
       res.status
     )
+    if ([429, 502, 503, 504].includes(res.status)) error.retryMs = retryDelayMs(res.headers.get('Retry-After'), res.status === 429 ? 60 : 30)
+    throw error
   }
 
   const content = data?.choices?.[0]?.message?.content
@@ -150,6 +172,7 @@ STRICT RULES:
 - difficulty values must be exactly: "easy", "medium", or "hard"
 - The "answer" field must EXACTLY match one of the strings in "options"
 - All content must come directly from the notes — no external knowledge
+- Keep explanations concise but complete; avoid repeated wording and unnecessary filler.
 - Do not add any text before { or after the final }
 
 Student Notes:

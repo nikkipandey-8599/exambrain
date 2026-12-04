@@ -11,10 +11,10 @@ import { validExam, validGrade } from '../src/utils/aiValidation.js'
 
 // vercel.json allows 120 seconds for this function.
 // Keep a little time available for authentication and the response.
-const TOTAL_BUDGET_MS = Math.min(
+const TOTAL_BUDGET_MS = Math.max(5000, Math.min(
   Number(process.env.AI_TOTAL_BUDGET_MS) || 105000,
   110000
-)
+))
 
 // Sequential fallback avoids spending multiple provider quotas at once.
 const ATTEMPT_MS = Math.max(5000, Math.min(60000, Number(process.env.AI_ATTEMPT_TIMEOUT_MS) || 30000))

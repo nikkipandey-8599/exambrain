@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { supabase, signOut as sbSignOut } from '../services/supabase'
+import { clearAIRequestState } from '../services/gemini'
 import useExamStore from '../store/examStore'
 import { showToast } from '../components/Toast'
 
@@ -14,9 +15,10 @@ export function useAuth() {
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
       if (!active) return
       if (_event === 'PASSWORD_RECOVERY' && session) setRecovery(true)
-      if (_event === 'SIGNED_OUT') setRecovery(false)
+      if (_event === 'SIGNED_OUT') { setRecovery(false); clearAIRequestState() }
       const next = session?.user ?? null
       if (previousId !== (next?.id ?? null)) {
+        clearAIRequestState()
         useExamStore.getState().resetAll()
         previousId = next?.id ?? null
       }

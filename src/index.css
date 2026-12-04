@@ -2,60 +2,60 @@
 
 /* ── TOKENS ─────────────────────────────────────────── */
 :root {
-  --parchment:  #F8EED8;
-  --parchment2: #FFF9EB;
-  --parchment3: #EEDDBE;
-  --parchment4: #DCC5A0;
-  --amber-600:  #783517;
-  --amber-700:  #98451F;
-  --amber-800:  #783517;
-  --ink:        #302316;
-  --ink-80:     #503B29;
-  --ink-60:     #67513B;
-  --ink-40:     #67513B;
+  --parchment:  #FFFDF2;
+  --parchment2: #FAF6E4;
+  --parchment3: #F3EDD0;
+  --parchment4: #EAE0BC;
+  --amber-600:  #B45309;
+  --amber-700:  #92400E;
+  --amber-800:  #6B3A0E;
+  --ink:        #2C1F05;
+  --ink-80:     #4A3318;
+  --ink-60:     #6B5230;
+  --ink-40:     #9B7D52;
   --success:    #2D6A2D;
   --danger:     #8B1A1A;
-  --warning:    #783517;
+  --warning:    #B45309;
 }
 
 /* ── LIGHT THEME (Cream/Parchment) ───────────────────── */
 :root, [data-theme="light"] {
-  --bg:            #F8EED8;
-  --bg-card:       #FFF9EB;
-  --bg-secondary:  #EEDDBE;
-  --border:        #DCC5A0;
-  --border-strong: #B89A72;
-  --text-primary:  #302316;
-  --text-secondary:#503B29;
-  --text-muted:    #67513B;
-  --input-bg:      #FFF9EB;
-  --header-bg:     rgba(248,238,216,0.95);
-  --nav-bg:        rgba(248,238,216,0.97);
-  --shadow:        rgba(46,36,31,0.08);
-  --brand-400:     #783517;
-  --brand-500:     #98451F;
-  --brand-600:     #783517;
-  --brand-glow:    rgba(152,69,31,0.15);
+  --bg:            #FFFDF2;
+  --bg-card:       #FAF6E4;
+  --bg-secondary:  #F3EDD0;
+  --border:        #E8E0C4;
+  --border-strong: #C9B88A;
+  --text-primary:  #2C1F05;
+  --text-secondary:#4A3318;
+  --text-muted:    #8B7340;
+  --input-bg:      #FAF6E4;
+  --header-bg:     rgba(255,253,242,0.95);
+  --nav-bg:        rgba(255,253,242,0.97);
+  --shadow:        rgba(44,31,5,0.08);
+  --brand-400:     #B45309;
+  --brand-500:     #92400E;
+  --brand-600:     #6B3A0E;
+  --brand-glow:    rgba(146,64,14,0.15);
 }
 
 /* ── DARK THEME (Warm Sepia — NOT black) ────────────── */
 [data-theme="dark"] {
-  --bg:            #241C19;
-  --bg-card:       #302520;
-  --bg-secondary:  #3C2F29;
-  --border:        #514038;
-  --border-strong: #765D50;
-  --text-primary:  #F7F3EE;
-  --text-secondary:#DCC9BC;
-  --text-muted:    #BFA99B;
-  --input-bg:      #302520;
-  --header-bg:     rgba(36,28,25,0.95);
-  --nav-bg:        rgba(36,28,25,0.98);
+  --bg:            #221608;
+  --bg-card:       #2C1E0A;
+  --bg-secondary:  #36260E;
+  --border:        #4A3418;
+  --border-strong: #5E4422;
+  --text-primary:  #F0E4C4;
+  --text-secondary:#C9A870;
+  --text-muted:    #8B6B3A;
+  --input-bg:      #2C1E0A;
+  --header-bg:     rgba(34,22,8,0.95);
+  --nav-bg:        rgba(34,22,8,0.98);
   --shadow:        rgba(0,0,0,0.4);
-  --brand-400:     #E4A17F;
-  --brand-500:     #B85C38;
-  --brand-600:     #9E4C2D;
-  --brand-glow:    rgba(152,69,31,0.2);
+  --brand-400:     #D97706;
+  --brand-500:     #B45309;
+  --brand-600:     #92400E;
+  --brand-glow:    rgba(180,83,9,0.2);
 }
 
 /* ── BASE ────────────────────────────────────────────── */
@@ -94,7 +94,7 @@ textarea, input { font-family: inherit; }
 /* ── BUTTONS ─────────────────────────────────────────── */
 .btn-primary {
   background: var(--brand-500);
-  color: #FFFFFF;
+  color: #FFFDF2;
   border: none;
   border-radius: 10px;
   padding: 0.85rem 1.5rem;
@@ -232,7 +232,7 @@ textarea, input { font-family: inherit; }
 /* ── ONBOARDING ──────────────────────────────────────── */
 .onboarding-overlay {
   position:fixed; inset:0; z-index:500;
-  background:rgba(36,28,25,0.94);
+  background:rgba(34,22,8,0.94);
   display:flex; align-items:center; justify-content:center;
   padding:1.5rem; animation:fadeIn 0.3s ease;
 }
@@ -328,7 +328,7 @@ img, video { max-width: 100%; }
 }
 
 /* Terracotta & Paper — shared academic workspace */
-:root { --accent: #C38A3F; --font-reading: Georgia, 'Times New Roman', serif; --font-ui: system-ui, -apple-system, 'Segoe UI', sans-serif; }
+:root { --accent: #B45309; --font-reading: Georgia, 'Times New Roman', serif; --font-ui: system-ui, -apple-system, 'Segoe UI', sans-serif; }
 body { font-family: var(--font-ui); line-height: 1.55; }
 h1,h2,h3 { font-family: var(--font-reading); line-height: 1.22; letter-spacing: -.025em; }
 .input-field { font-family: var(--font-ui); }

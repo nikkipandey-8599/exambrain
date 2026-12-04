@@ -9,9 +9,9 @@ import { loadVanta } from '../utils/vanta'
 import { ArrowLeft, Eye, EyeOff } from 'lucide-react'
 
 const C = {
-  cream:  '#F8EED8', cream2: '#FFF9EB', cream3: '#EEDDBE',
-  border: '#DCC5A0', brown:  '#302316', brownM: '#503B29',
-  brownL: '#67513B', accent: '#98451F',
+  cream:  '#FFFDF2', cream2: '#FAF6E4', cream3: '#F3EDD0',
+  border: '#E8E0C4', brown:  '#2C1F05', brownM: '#5C4A1E',
+  brownL: '#8B7340', accent: '#92400E',
 }
 
 export default function Auth({ onBack, mandatory = false }) {
@@ -37,8 +37,8 @@ export default function Auth({ onBack, mandatory = false }) {
           el: vantaRef.current,
           THREE: window.THREE,
           mouseControls: true, touchControls: true,
-          color: 0x98451F,
-          backgroundColor: 0xF8EED8,
+          color: 0x92400E,
+          backgroundColor: 0xFFFDF2,
           points: 9, maxDistance: 22, spacing: 16,
           showDots: true,
         })
@@ -119,7 +119,7 @@ export default function Auth({ onBack, mandatory = false }) {
 
   const Spinner = () => (
     <span style={{
-      width: 17, height: 17, border: '2px solid rgba(46,36,31,0.2)',
+      width: 17, height: 17, border: '2px solid rgba(44,31,5,0.2)',
       borderTopColor: C.accent, borderRadius: '50%',
       display: 'inline-block', animation: 'spin 0.7s linear infinite'
     }} />
@@ -141,14 +141,14 @@ export default function Auth({ onBack, mandatory = false }) {
       background: C.cream, display: 'flex', alignItems: 'center', justifyContent: 'center'
     }}>
       {/* Overlay */}
-      <div style={{ position: 'absolute', inset: 0, background: 'rgba(248,238,216,0.6)', backdropFilter: 'blur(1px)', zIndex: 0 }} />
+      <div style={{ position: 'absolute', inset: 0, background: 'rgba(255,253,242,0.6)', backdropFilter: 'blur(1px)', zIndex: 0 }} />
 
       <div className="animate-scaleIn" style={{
         position: 'relative', zIndex: 1,
         background: C.cream2, border: `1px solid ${C.border}`,
         borderRadius: 20, padding: '2rem 1.75rem',
         width: '100%', maxWidth: 390,
-        boxShadow: '0 24px 64px rgba(46,36,31,0.12)',
+        boxShadow: '0 24px 64px rgba(44,31,5,0.12)',
         maxHeight: '95vh', overflowY: 'auto',
       }}>
 
@@ -179,7 +179,7 @@ export default function Auth({ onBack, mandatory = false }) {
               color: tab === id ? C.brown : C.brownL,
               fontSize: '0.85rem', fontWeight: tab === id ? 700 : 500,
               cursor: 'pointer', fontFamily: 'system-ui',
-              boxShadow: tab === id ? '0 1px 4px rgba(46,36,31,0.1)' : 'none',
+              boxShadow: tab === id ? '0 1px 4px rgba(44,31,5,0.1)' : 'none',
               transition: 'all 0.2s'
             }}>{label}</button>
           ))}
@@ -220,7 +220,7 @@ export default function Auth({ onBack, mandatory = false }) {
               color: mode === id ? C.brown : C.brownL,
               fontSize: '0.78rem', fontWeight: mode === id ? 700 : 500,
               cursor: 'pointer', fontFamily: 'system-ui',
-              boxShadow: mode === id ? '0 1px 4px rgba(46,36,31,0.1)' : 'none',
+              boxShadow: mode === id ? '0 1px 4px rgba(44,31,5,0.1)' : 'none',
               transition: 'all 0.2s'
             }}>{label}</button>
           ))}
@@ -246,7 +246,7 @@ export default function Auth({ onBack, mandatory = false }) {
                 cursor: loading ? 'not-allowed' : 'pointer',
                 opacity: loading && loading !== 'google' ? 0.45 : 1,
                 transition: 'all 0.18s', fontFamily: 'system-ui',
-                boxShadow: '0 1px 4px rgba(46,36,31,0.06)'
+                boxShadow: '0 1px 4px rgba(44,31,5,0.06)'
               }}>
                 {loading === 'google' ? <Spinner /> : (
                   <svg width="18" height="18" viewBox="0 0 24 24">
@@ -267,7 +267,7 @@ export default function Auth({ onBack, mandatory = false }) {
                 cursor: loading ? 'not-allowed' : 'pointer',
                 opacity: loading && loading !== 'github' ? 0.45 : 1,
                 transition: 'all 0.18s', fontFamily: 'system-ui',
-                boxShadow: '0 1px 4px rgba(46,36,31,0.06)'
+                boxShadow: '0 1px 4px rgba(44,31,5,0.06)'
               }}>
                 {loading === 'github' ? <Spinner /> : (
                   <svg width="18" height="18" viewBox="0 0 24 24" fill={C.brown}>
@@ -285,7 +285,7 @@ export default function Auth({ onBack, mandatory = false }) {
                 cursor: loading ? 'not-allowed' : 'pointer',
                 opacity: loading && loading !== 'discord' ? 0.45 : 1,
                 transition: 'all 0.18s', fontFamily: 'system-ui',
-                boxShadow: '0 1px 4px rgba(46,36,31,0.06)'
+                boxShadow: '0 1px 4px rgba(44,31,5,0.06)'
               }}>
                 {loading === 'discord' ? (
                   <span style={{ width: 17, height: 17, border: '2px solid rgba(255,255,255,0.3)', borderTopColor: '#fff', borderRadius: '50%', display: 'inline-block', animation: 'spin 0.7s linear infinite' }} />
@@ -404,7 +404,7 @@ export default function Auth({ onBack, mandatory = false }) {
                     opacity: (loading || !email || !password) ? 0.65 : 1,
                     transition: 'all 0.18s', fontFamily: 'system-ui',
                     marginTop: 2,
-                    boxShadow: '0 2px 8px rgba(152,69,31,0.25)'
+                    boxShadow: '0 2px 8px rgba(146,64,14,0.25)'
                   }}
                 >
                   {loading === 'email' ? <Spinner /> : (isSignUp ? 'Create account' : 'Sign in')}

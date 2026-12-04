@@ -25,9 +25,9 @@ export function initBirds(el, isDark) {
   return window.VANTA.BIRDS({
     el, THREE: window.THREE,
     mouseControls: true, touchControls: true, gyroControls: false,
-    backgroundColor: isDark ? 0x241C19 : 0xF8EED8,
-    color1: isDark ? 0xE4A17F : 0x98451F,
-    color2: isDark ? 0xBFA99B : 0x783517,
+    backgroundColor: isDark ? 0x160E02 : 0xFFFDF2,
+    color1: isDark ? 0xD97706 : 0x92400E,
+    color2: isDark ? 0x8B6B3A : 0xB45309,
     birdSize: 1.1, wingSpan: 26,
     speedLimit: 3.5, separation: 58, alignment: 50, cohesion: 50,
     quantity: 1, scale: 1.0, scaleMobile: 0.85,
@@ -39,7 +39,7 @@ export function initWaves(el, isDark) {
   return window.VANTA.WAVES({
     el, THREE: window.THREE,
     mouseControls: true, touchControls: true,
-    color: isDark ? 0x302520 : 0xFFF9EB,
+    color: isDark ? 0x1E1408 : 0xFAF6E4,
     shininess: 35, waveHeight: 12, waveSpeed: 0.6,
     zoom: 0.85,
   })
@@ -50,8 +50,8 @@ export function initNet(el, isDark) {
   return window.VANTA.NET({
     el, THREE: window.THREE,
     mouseControls: true, touchControls: true,
-    color: isDark ? 0xE4A17F : 0x98451F,
-    backgroundColor: isDark ? 0x241C19 : 0xF8EED8,
+    color: isDark ? 0xD97706 : 0x92400E,
+    backgroundColor: isDark ? 0x160E02 : 0xFFFDF2,
     points: 8, maxDistance: 22, spacing: 17,
     showDots: true,
   })

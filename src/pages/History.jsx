@@ -27,7 +27,7 @@ function StudyHeatmap({ heatmap }) {
             {week.map(d => (
               <div key={d.key} title={`${d.key}: ${d.count} session${d.count!==1?'s':''}`} style={{
                 width: 'clamp(12px, 2.2vw, 22px)', height: 'clamp(12px, 2.2vw, 22px)', borderRadius: 3, flexShrink: 0,
-                background: d.count === 0 ? 'var(--bg-secondary)' : d.count === 1 ? 'rgba(152,69,31,0.35)' : d.count === 2 ? 'rgba(152,69,31,0.65)' : 'var(--brand-500)',
+                background: d.count === 0 ? 'var(--bg-secondary)' : d.count === 1 ? 'rgba(146,64,14,0.35)' : d.count === 2 ? 'rgba(146,64,14,0.65)' : 'var(--brand-500)',
                 transition: 'background 0.2s', cursor: 'default'
               }} />
             ))}
@@ -37,7 +37,7 @@ function StudyHeatmap({ heatmap }) {
       <div style={{ display: 'flex', gap: 5, alignItems: 'center', marginTop: 8 }}>
         <span style={{ fontSize: '0.68rem', color: 'var(--text-muted)' }}>Less</span>
         {[0,1,2,3].map(l => (
-          <div key={l} style={{ width: 10, height: 10, borderRadius: 2, background: l===0 ? 'var(--bg-secondary)' : `rgba(152,69,31,${0.2+l*0.27})` }} />
+          <div key={l} style={{ width: 10, height: 10, borderRadius: 2, background: l===0 ? 'var(--bg-secondary)' : `rgba(146,64,14,${0.2+l*0.27})` }} />
         ))}
         <span style={{ fontSize: '0.68rem', color: 'var(--text-muted)' }}>More</span>
       </div>

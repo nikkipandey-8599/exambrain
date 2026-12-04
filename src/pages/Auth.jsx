@@ -9,9 +9,9 @@ import { loadVanta } from '../utils/vanta'
 import { ArrowLeft, Eye, EyeOff } from 'lucide-react'
 
 const C = {
-  cream:  '#F7F3EE', cream2: '#FFFDFC', cream3: '#EFE5DB',
-  border: '#E6D8CC', brown:  '#2E241F', brownM: '#53453D',
-  brownL: '#6F625A', accent: '#B85C38',
+  cream:  '#F8EED8', cream2: '#FFF9EB', cream3: '#EEDDBE',
+  border: '#DCC5A0', brown:  '#302316', brownM: '#503B29',
+  brownL: '#67513B', accent: '#98451F',
 }
 
 export default function Auth({ onBack, mandatory = false }) {
@@ -37,8 +37,8 @@ export default function Auth({ onBack, mandatory = false }) {
           el: vantaRef.current,
           THREE: window.THREE,
           mouseControls: true, touchControls: true,
-          color: 0x92400E,
-          backgroundColor: 0xFFFDF2,
+          color: 0x98451F,
+          backgroundColor: 0xF8EED8,
           points: 9, maxDistance: 22, spacing: 16,
           showDots: true,
         })
@@ -141,7 +141,7 @@ export default function Auth({ onBack, mandatory = false }) {
       background: C.cream, display: 'flex', alignItems: 'center', justifyContent: 'center'
     }}>
       {/* Overlay */}
-      <div style={{ position: 'absolute', inset: 0, background: 'rgba(247,243,238,0.6)', backdropFilter: 'blur(1px)', zIndex: 0 }} />
+      <div style={{ position: 'absolute', inset: 0, background: 'rgba(248,238,216,0.6)', backdropFilter: 'blur(1px)', zIndex: 0 }} />
 
       <div className="animate-scaleIn" style={{
         position: 'relative', zIndex: 1,
@@ -404,7 +404,7 @@ export default function Auth({ onBack, mandatory = false }) {
                     opacity: (loading || !email || !password) ? 0.65 : 1,
                     transition: 'all 0.18s', fontFamily: 'system-ui',
                     marginTop: 2,
-                    boxShadow: '0 2px 8px rgba(184,92,56,0.25)'
+                    boxShadow: '0 2px 8px rgba(152,69,31,0.25)'
                   }}
                 >
                   {loading === 'email' ? <Spinner /> : (isSignUp ? 'Create account' : 'Sign in')}

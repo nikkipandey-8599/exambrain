@@ -20,14 +20,14 @@ function StudyHeatmap({ heatmap }) {
 
   return (
     <div>
-      <p style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-primary)', marginBottom: 10 }}>Study Activity</p>
+      <p style={{ fontSize: '0.95rem', fontWeight: 600, color: 'var(--text-primary)', marginBottom: 10 }}>Study Activity <span style={{ fontWeight: 400, color: 'var(--text-muted)', fontSize: '.8rem' }}>· Last 52 days</span></p>
       <div style={{ display: 'flex', gap: 3, overflowX: 'auto', paddingBottom: 4 }}>
         {weeks.map((week, wi) => (
           <div key={wi} style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
             {week.map(d => (
               <div key={d.key} title={`${d.key}: ${d.count} session${d.count!==1?'s':''}`} style={{
-                width: 11, height: 11, borderRadius: 3, flexShrink: 0,
-                background: d.count === 0 ? 'var(--bg-secondary)' : d.count === 1 ? 'rgba(79,110,247,0.35)' : d.count === 2 ? 'rgba(79,110,247,0.65)' : 'var(--brand-500)',
+                width: 'clamp(12px, 2.2vw, 22px)', height: 'clamp(12px, 2.2vw, 22px)', borderRadius: 3, flexShrink: 0,
+                background: d.count === 0 ? 'var(--bg-secondary)' : d.count === 1 ? 'rgba(152,69,31,0.35)' : d.count === 2 ? 'rgba(152,69,31,0.65)' : 'var(--brand-500)',
                 transition: 'background 0.2s', cursor: 'default'
               }} />
             ))}
@@ -37,7 +37,7 @@ function StudyHeatmap({ heatmap }) {
       <div style={{ display: 'flex', gap: 5, alignItems: 'center', marginTop: 8 }}>
         <span style={{ fontSize: '0.68rem', color: 'var(--text-muted)' }}>Less</span>
         {[0,1,2,3].map(l => (
-          <div key={l} style={{ width: 10, height: 10, borderRadius: 2, background: l===0 ? 'var(--bg-secondary)' : `rgba(79,110,247,${0.2+l*0.27})` }} />
+          <div key={l} style={{ width: 10, height: 10, borderRadius: 2, background: l===0 ? 'var(--bg-secondary)' : `rgba(152,69,31,${0.2+l*0.27})` }} />
         ))}
         <span style={{ fontSize: '0.68rem', color: 'var(--text-muted)' }}>More</span>
       </div>

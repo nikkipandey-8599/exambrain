@@ -175,8 +175,8 @@ async function handleSaveReply() {
 
   return (
     <div className="animate-slideUp" style={{
-      background: hasNewReply ? 'rgba(79,110,247,0.04)' : 'var(--bg-secondary)',
-      border: `1px solid ${hasNewReply ? 'rgba(79,110,247,0.35)' : 'var(--border)'}`,
+      background: hasNewReply ? 'rgba(152,69,31,0.04)' : 'var(--bg-card)',
+      border: `1px solid ${hasNewReply ? 'rgba(152,69,31,0.35)' : 'var(--border)'}`,
       borderRadius: 14, padding: '1rem', marginBottom: 10, position: 'relative',
       transition: 'all 0.3s'
     }}>
@@ -188,7 +188,7 @@ async function handleSaveReply() {
           background: 'var(--brand-500)', color: 'white',
           fontSize: '0.65rem', fontWeight: 700, borderRadius: 99,
           padding: '3px 10px', display: 'flex', alignItems: 'center', gap: 5,
-          cursor: 'pointer', boxShadow: '0 2px 12px rgba(79,110,247,0.5)',
+          cursor: 'pointer', boxShadow: '0 2px 12px rgba(152,69,31,0.5)',
           whiteSpace: 'nowrap', zIndex: 1
         }}>
           <Bell size={9} fill="white" /> ExamBrain Team replied to your review!
@@ -212,7 +212,7 @@ async function handleSaveReply() {
                 {review.name || 'Anonymous'}
               </p>
               {isMyReview && (
-                <span style={{ fontSize: '0.62rem', background: 'rgba(79,110,247,0.1)', color: 'var(--brand-400)', borderRadius: 6, padding: '1px 6px', fontWeight: 600 }}>
+                <span style={{ fontSize: '0.62rem', background: 'rgba(152,69,31,0.1)', color: 'var(--brand-400)', borderRadius: 6, padding: '1px 6px', fontWeight: 600 }}>
                   You
                 </span>
               )}
@@ -228,7 +228,7 @@ async function handleSaveReply() {
           {isMyReview && !editing && !isAdmin && (
             <button onClick={() => setEditing(true)} title="Edit your review"
               style={{
-                background: 'rgba(79,110,247,0.08)', border: '1px solid rgba(79,110,247,0.2)',
+                background: 'rgba(152,69,31,0.08)', border: '1px solid rgba(152,69,31,0.2)',
                 borderRadius: 6, padding: '4px 8px', cursor: 'pointer',
                 color: 'var(--brand-400)', display: 'flex', alignItems: 'center', gap: 4,
                 fontSize: '0.72rem', fontWeight: 500
@@ -268,7 +268,7 @@ async function handleSaveReply() {
               <button key={c.id} onClick={() => setEditCategory(c.id)} style={{
                 padding: '0.3rem 0.65rem', borderRadius: 8, fontSize: '0.72rem',
                 border: `1px solid ${editCategory === c.id ? 'var(--brand-500)' : 'var(--border)'}`,
-                background: editCategory === c.id ? 'rgba(79,110,247,0.12)' : 'var(--bg-secondary)',
+                background: editCategory === c.id ? 'rgba(152,69,31,0.12)' : 'var(--bg-secondary)',
                 color: editCategory === c.id ? 'var(--brand-400)' : 'var(--text-secondary)',
                 cursor: 'pointer'
               }}>{c.label}</button>
@@ -307,12 +307,12 @@ async function handleSaveReply() {
           {cat && (
             <span style={{
               display: 'inline-block', fontSize: '0.68rem', fontWeight: 600,
-              background: 'rgba(79,110,247,0.1)', color: 'var(--brand-400)',
-              border: '1px solid rgba(79,110,247,0.2)', borderRadius: 6,
+              background: 'rgba(152,69,31,0.1)', color: 'var(--brand-400)',
+              border: '1px solid rgba(152,69,31,0.2)', borderRadius: 6,
               padding: '2px 8px', marginBottom: 8
             }}>{cat.label}</span>
           )}
-          <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', lineHeight: 1.6, marginBottom: 10 }}>
+          <p style={{ fontSize: '0.95rem', color: 'var(--text-secondary)', lineHeight: 1.6, marginBottom: 10 }}>
             {review.message}
           </p>
         </>
@@ -321,7 +321,7 @@ async function handleSaveReply() {
       {/* Admin reply */}
       {review.admin_reply && !editing && (
         <div onClick={handleMarkSeen} style={{
-          background: 'rgba(79,110,247,0.06)', border: '1px solid rgba(79,110,247,0.2)',
+          background: 'rgba(152,69,31,0.06)', border: '1px solid rgba(152,69,31,0.2)',
           borderRadius: 10, padding: '0.75rem', marginBottom: 10
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4 }}>
@@ -333,7 +333,7 @@ async function handleSaveReply() {
               </span>
             )}
           </div>
-          <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+          <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
             {review.admin_reply}
           </p>
         </div>
@@ -355,7 +355,7 @@ async function handleSaveReply() {
           {isAdmin && (
             <button onClick={() => setShowReplyBox(o => !o)} style={{
               display: 'flex', alignItems: 'center', gap: 5,
-              background: 'rgba(79,110,247,0.08)', border: '1px solid rgba(79,110,247,0.2)',
+              background: 'rgba(152,69,31,0.08)', border: '1px solid rgba(152,69,31,0.2)',
               borderRadius: 8, padding: '0.3rem 0.7rem', cursor: 'pointer',
               fontSize: '0.75rem', color: 'var(--brand-400)'
             }}>
@@ -567,7 +567,7 @@ export default function ReviewSection({ user, onUnseenChange }) {
               <button key={c.id} onClick={() => setCategory(c.id)} style={{
                 padding: '0.35rem 0.75rem', borderRadius: 8, fontSize: '0.75rem', fontWeight: 500,
                 border: `1px solid ${category === c.id ? 'var(--brand-500)' : 'var(--border)'}`,
-                background: category === c.id ? 'rgba(79,110,247,0.12)' : 'var(--bg-secondary)',
+                background: category === c.id ? 'rgba(152,69,31,0.12)' : 'var(--bg-secondary)',
                 color: category === c.id ? 'var(--brand-400)' : 'var(--text-secondary)',
                 cursor: 'pointer', transition: 'all 0.15s'
               }}>{c.label}</button>
@@ -621,7 +621,7 @@ export default function ReviewSection({ user, onUnseenChange }) {
 
       {/* Admin banner */}
       {isAdmin && (
-        <div style={{ background: 'rgba(79,110,247,0.06)', border: '1px solid rgba(79,110,247,0.2)', borderRadius: 12, padding: '0.75rem 1rem', marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: 8 }}>
+        <div style={{ background: 'rgba(152,69,31,0.06)', border: '1px solid rgba(152,69,31,0.2)', borderRadius: 12, padding: '0.75rem 1rem', marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: 8 }}>
           <Shield size={14} color="var(--brand-400)" />
           <p style={{ fontSize: '0.78rem', color: 'var(--brand-400)', fontWeight: 600 }}>
             Admin Mode — delete reviews and reply as ExamBrain Team

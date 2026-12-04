@@ -2,40 +2,40 @@
 
 /* ── TOKENS ─────────────────────────────────────────── */
 :root {
-  --parchment:  #F7F3EE;
-  --parchment2: #FFFDFC;
-  --parchment3: #EFE5DB;
-  --parchment4: #E6D8CC;
-  --amber-600:  #9E4C2D;
-  --amber-700:  #B85C38;
-  --amber-800:  #9E4C2D;
-  --ink:        #2E241F;
-  --ink-80:     #53453D;
-  --ink-60:     #6F625A;
-  --ink-40:     #6F625A;
+  --parchment:  #F8EED8;
+  --parchment2: #FFF9EB;
+  --parchment3: #EEDDBE;
+  --parchment4: #DCC5A0;
+  --amber-600:  #783517;
+  --amber-700:  #98451F;
+  --amber-800:  #783517;
+  --ink:        #302316;
+  --ink-80:     #503B29;
+  --ink-60:     #67513B;
+  --ink-40:     #67513B;
   --success:    #2D6A2D;
   --danger:     #8B1A1A;
-  --warning:    #9E4C2D;
+  --warning:    #783517;
 }
 
 /* ── LIGHT THEME (Cream/Parchment) ───────────────────── */
 :root, [data-theme="light"] {
-  --bg:            #F7F3EE;
-  --bg-card:       #FFFDFC;
-  --bg-secondary:  #EFE5DB;
-  --border:        #E6D8CC;
-  --border-strong: #BCA99B;
-  --text-primary:  #2E241F;
-  --text-secondary:#53453D;
-  --text-muted:    #6F625A;
-  --input-bg:      #FFFDFC;
-  --header-bg:     rgba(247,243,238,0.95);
-  --nav-bg:        rgba(247,243,238,0.97);
+  --bg:            #F8EED8;
+  --bg-card:       #FFF9EB;
+  --bg-secondary:  #EEDDBE;
+  --border:        #DCC5A0;
+  --border-strong: #B89A72;
+  --text-primary:  #302316;
+  --text-secondary:#503B29;
+  --text-muted:    #67513B;
+  --input-bg:      #FFF9EB;
+  --header-bg:     rgba(248,238,216,0.95);
+  --nav-bg:        rgba(248,238,216,0.97);
   --shadow:        rgba(46,36,31,0.08);
-  --brand-400:     #9E4C2D;
-  --brand-500:     #B85C38;
-  --brand-600:     #9E4C2D;
-  --brand-glow:    rgba(184,92,56,0.15);
+  --brand-400:     #783517;
+  --brand-500:     #98451F;
+  --brand-600:     #783517;
+  --brand-glow:    rgba(152,69,31,0.15);
 }
 
 /* ── DARK THEME (Warm Sepia — NOT black) ────────────── */
@@ -55,7 +55,7 @@
   --brand-400:     #E4A17F;
   --brand-500:     #B85C38;
   --brand-600:     #9E4C2D;
-  --brand-glow:    rgba(184,92,56,0.2);
+  --brand-glow:    rgba(152,69,31,0.2);
 }
 
 /* ── BASE ────────────────────────────────────────────── */
@@ -328,7 +328,7 @@ img, video { max-width: 100%; }
 }
 
 /* Terracotta & Paper — shared academic workspace */
-:root { --accent: #D8A15B; --font-reading: Georgia, 'Times New Roman', serif; --font-ui: system-ui, -apple-system, 'Segoe UI', sans-serif; }
+:root { --accent: #C38A3F; --font-reading: Georgia, 'Times New Roman', serif; --font-ui: system-ui, -apple-system, 'Segoe UI', sans-serif; }
 body { font-family: var(--font-ui); line-height: 1.55; }
 h1,h2,h3 { font-family: var(--font-reading); line-height: 1.22; letter-spacing: -.025em; }
 .input-field { font-family: var(--font-ui); }
@@ -341,3 +341,12 @@ h1,h2,h3 { font-family: var(--font-reading); line-height: 1.22; letter-spacing: 
 .btn-secondary { min-height: 44px; }
 [data-theme="dark"] .btn-primary { color: #fff; }
 @media (min-width:800px) { .app-shell { max-width: 1240px; } .study-content .page { max-width: 900px; } .workspace-stats { gap: 14px; } }
+
+/* Rich parchment refinement */
+.workspace-stat p:first-child { color: var(--brand-400); font-size: 1.2rem !important; }
+.workspace-stat p:last-child { font-size: .85rem !important; }
+.workspace-editor-heading h2 { font-size: 1.5rem; }
+.workspace-editor-heading p { font-size: .95rem; }
+.workspace-notes { font-size: 1rem; border-color: var(--border-strong); }
+.study-nav button[aria-current="page"] { box-shadow: inset 3px 0 var(--brand-500); }
+@media (min-width: 800px) { .app-shell { max-width: 1440px; } .study-shell { grid-template-columns: 240px minmax(0,1fr); } .study-content .page { max-width: 1080px; } .study-content { padding: 1.5rem 2rem 2rem; } .study-shell .study-nav button > span { font-size: 1rem !important; } }

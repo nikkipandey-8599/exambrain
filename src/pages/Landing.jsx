@@ -43,9 +43,9 @@ function LogoMark({ size = 36 }) {
 }
 
 const C = {
-  cream:  '#F7F3EE', cream2: '#FFFDFC', cream3: '#EFE5DB',
-  border: '#E6D8CC', brown:  '#2E241F', brownM: '#53453D',
-  brownL: '#6F625A', accent: '#B85C38', accentL: '#9E4C2D',
+  cream:  '#F8EED8', cream2: '#FFF9EB', cream3: '#EEDDBE',
+  border: '#DCC5A0', brown:  '#302316', brownM: '#503B29',
+  brownL: '#67513B', accent: '#98451F', accentL: '#783517',
 }
 
 const T = {
@@ -87,7 +87,7 @@ const T = {
     ],
     cta2_h: 'Ready to study smarter?',
     cta2_s: 'Create a free account and start studying smarter.',
-    cta2_b: 'Create a free account to start studying · AI-powered · PWA supported',
+    cta2_b: 'Start studying for free',
   },
 }
   
@@ -119,6 +119,7 @@ const t = T.en
   const isDark = false // landing always light
 
   useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     loadVanta().then(() => {
       if (heroRef.current && !vantaEffect.current) {
         vantaEffect.current = initBirds(heroRef.current, isDark)
@@ -127,7 +128,7 @@ const t = T.en
     return () => { if (vantaEffect.current) { vantaEffect.current.destroy(); vantaEffect.current = null } }
   }, [])
 
-  const S = { maxWidth: 860, margin: '0 auto', padding: '5rem 1.5rem' }
+  const S = { maxWidth: 1120, margin: '0 auto', padding: '3.75rem 1.5rem' }
   const lbl = { fontSize: '0.66rem', letterSpacing: '0.16em', fontWeight: 700, color: C.brownL, textTransform: 'uppercase', marginBottom: '0.9rem', fontFamily: 'system-ui' }
   const H2 = { fontSize: 'clamp(1.9rem,5vw,2.8rem)', fontWeight: 700, color: C.brown, fontFamily: 'Georgia,serif', lineHeight: 1.1, marginBottom: '0.5rem' }
   const sub = { fontSize: '0.97rem', color: C.brownM, lineHeight: 1.75, fontFamily: 'system-ui', maxWidth: 500 }
@@ -140,7 +141,7 @@ const t = T.en
       <nav style={{
         display: 'flex', justifyContent: 'space-between', alignItems: 'center',
         padding: '1rem 1.75rem', borderBottom: `1px solid ${C.border}`,
-        background: 'rgba(247,243,238,0.95)', backdropFilter: 'blur(12px)',
+        background: 'rgba(248,238,216,0.95)', backdropFilter: 'blur(12px)',
         position: 'sticky', top: 0, zIndex: 100
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -158,10 +159,10 @@ const t = T.en
       </nav>
 
       {/* HERO with Vanta birds */}
-      <section ref={heroRef} style={{ position: 'relative', overflow: 'hidden', minHeight: 520, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <div style={{ position: 'absolute', inset: 0, background: 'rgba(247,243,238,0.55)', zIndex: 0 }} />
-        <div style={{ position: 'relative', zIndex: 1, textAlign: 'center', padding: '5rem 1.5rem 4rem', maxWidth: 720 }}>
-          <p style={{ ...lbl, display: 'inline-block', background: 'rgba(247,243,238,0.8)', padding: '3px 12px', borderRadius: 99, backdropFilter: 'blur(4px)', marginBottom: '1.5rem' }}>
+      <section ref={heroRef} style={{ position: 'relative', overflow: 'hidden', minHeight: 460, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <div style={{ position: 'absolute', inset: 0, background: 'rgba(248,238,216,0.88)', zIndex: 0 }} />
+        <div style={{ position: 'relative', zIndex: 1, textAlign: 'center', padding: '3.5rem 1.5rem', maxWidth: 940 }}>
+          <p style={{ ...lbl, display: 'inline-block', background: 'rgba(248,238,216,0.8)', padding: '3px 12px', borderRadius: 99, backdropFilter: 'blur(4px)', marginBottom: '1.5rem' }}>
             {t.tag}
           </p>
           <h1 style={{
@@ -181,16 +182,16 @@ const t = T.en
               background: C.accent, color: '#FFFFFF', border: 'none',
               borderRadius: 9, padding: '0.9rem 1.9rem',
               fontSize: '1rem', fontWeight: 600, cursor: 'pointer', fontFamily: 'system-ui',
-              boxShadow: '0 4px 20px rgba(184,92,56,0.3)',
+              boxShadow: '0 4px 20px rgba(152,69,31,0.3)',
               transition: 'transform 0.18s, box-shadow 0.18s'
             }}
-              onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.boxShadow = '0 8px 28px rgba(184,92,56,0.38)' }}
-              onMouseLeave={e => { e.currentTarget.style.transform = 'none'; e.currentTarget.style.boxShadow = '0 4px 20px rgba(184,92,56,0.3)' }}
+              onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.boxShadow = '0 8px 28px rgba(152,69,31,0.38)' }}
+              onMouseLeave={e => { e.currentTarget.style.transform = 'none'; e.currentTarget.style.boxShadow = '0 4px 20px rgba(152,69,31,0.3)' }}
             >
               {t.cta} <ArrowRight size={16} />
             </button>
             <button onClick={() => document.getElementById('how')?.scrollIntoView({ behavior: 'smooth' })} style={{
-              background: 'rgba(247,243,238,0.8)', color: C.brown,
+              background: 'rgba(248,238,216,0.8)', color: C.brown,
               border: `1px solid ${C.border}`, borderRadius: 9,
               padding: '0.9rem 1.75rem', fontSize: '1rem',
               cursor: 'pointer', fontFamily: 'system-ui', backdropFilter: 'blur(4px)'
@@ -212,21 +213,21 @@ const t = T.en
       </div>
 
       {/* HOW IT WORKS */}
-      <section id="how" style={S}>
+      <section id="how" style={{ ...S, scrollMarginTop: 80 }}>
         <FadeIn>
           <p style={lbl}>{t.how_l}</p>
           <h2 style={H2}>{t.how_h}</h2>
           <p style={{ ...sub, marginBottom: '3rem' }}>{t.how_s}</p>
         </FadeIn>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(230px,1fr))', border: `1px solid ${C.border}`, borderRadius: 16, overflow: 'hidden' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,260px),1fr))', border: `1px solid ${C.border}`, borderRadius: 16, gap: 14, overflow: 'visible', border: 'none' }}>
           {t.steps.map((s, i) => (
             <FadeIn key={s.n} delay={i * 100}>
               <div style={{
                 padding: '2rem 1.5rem', height: '100%',
-                background: i === 1 ? C.cream2 : C.cream,
-                borderRight: i < t.steps.length - 1 ? `1px solid ${C.border}` : 'none',
+                background: C.cream2,
+                border: `1px solid ${C.border}`, borderRadius: 16,
               }}>
-                <p style={{ fontSize: '2.8rem', fontWeight: 800, color: C.border, lineHeight: 1, marginBottom: 14, fontFamily: 'system-ui' }}>{s.n}</p>
+                <p style={{ fontSize: '2.8rem', fontWeight: 800, color: C.accent, lineHeight: 1, marginBottom: 14, fontFamily: 'system-ui' }}>{s.n}</p>
                 <p style={{ fontSize: '1rem', fontWeight: 700, color: C.brown, marginBottom: 8, fontFamily: 'Georgia,serif' }}>{s.t}</p>
                 <p style={{ fontSize: '0.87rem', color: C.brownM, lineHeight: 1.7, fontFamily: 'system-ui' }}>{s.d}</p>
               </div>
@@ -244,19 +245,18 @@ const t = T.en
           <h2 style={H2}>{t.feat_h}</h2>
           <div style={{ width: 32, height: 2, background: C.accent, margin: '1rem 0 3rem' }} />
         </FadeIn>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(200px,1fr))', border: `1px solid ${C.border}`, borderRadius: 16, overflow: 'hidden' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,290px),1fr))', border: `1px solid ${C.border}`, borderRadius: 16, gap: 14, overflow: 'visible', border: 'none' }}>
           {t.feats.map((f, i) => (
             <FadeIn key={f.t} delay={i * 60}>
               <div
                 style={{
                   padding: '1.5rem',
-                  background: [0, 3].includes(i) ? C.cream2 : C.cream,
-                  borderRight: (i + 1) % 3 !== 0 ? `1px solid ${C.border}` : 'none',
-                  borderBottom: i < 3 ? `1px solid ${C.border}` : 'none',
+                  background: C.cream2,
+                  border: `1px solid ${C.border}`, borderRadius: 16, height: '100%',
                   cursor: 'default', transition: 'background 0.2s'
                 }}
                 onMouseEnter={e => e.currentTarget.style.background = C.cream3}
-                onMouseLeave={e => e.currentTarget.style.background = [0, 3].includes(i) ? C.cream2 : C.cream}
+                onMouseLeave={e => e.currentTarget.style.background = C.cream2}
               >
                 <span style={{ fontSize: '1.2rem', color: C.accentL, display: 'block', marginBottom: 10, fontFamily: 'system-ui' }}>{f.i}</span>
                 <p style={{ fontSize: '0.92rem', fontWeight: 700, color: C.brown, marginBottom: 6, fontFamily: 'Georgia,serif' }}>{f.t}</p>
@@ -276,7 +276,7 @@ const t = T.en
           <h2 style={{ ...H2, marginBottom: '2rem' }}>{t.faq_h}</h2>
         </FadeIn>
         <FadeIn delay={80}>
-          <div style={{ maxWidth: 620 }}>
+          <div style={{ maxWidth: 900 }}>
             {t.faqs.map(f => <FAQ key={f.q} q={f.q} a={f.a} />)}
           </div>
         </FadeIn>
@@ -294,7 +294,7 @@ const t = T.en
             background: C.accent, color: '#FFFFFF', border: 'none',
             borderRadius: 9, padding: '0.9rem 2.25rem',
             fontSize: '1rem', fontWeight: 600, cursor: 'pointer', fontFamily: 'system-ui',
-            boxShadow: '0 4px 20px rgba(184,92,56,0.25)'
+            boxShadow: '0 4px 20px rgba(152,69,31,0.25)'
           }}>{t.cta2_b} <ArrowRight size={16} /></button>
           <p style={{ fontSize: '0.78rem', color: C.brownL, marginTop: 14, fontFamily: 'system-ui' }}>
             Free · Open source on GitHub

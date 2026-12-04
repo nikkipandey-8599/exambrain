@@ -78,7 +78,7 @@ const T = {
     faq_l: 'FAQ',
     faq_h: 'Common questions.',
     faqs: [
-      { q: 'Is it completely free?', a: 'Yes. ExamBrain is free to use. Create a free account to access the study tools.' },
+      { q: 'Is it completely free?', a: 'Yes. Core features are free, subject to AI usage limits. Public study tools work without an account; create a free account for the complete study kit.' },
       { q: 'Which subjects work?', a: 'Any subject — history, sciences, law, medicine, engineering, languages, commerce.' },
       { q: 'How is this different from Quizlet?', a: 'ExamBrain generates questions from your own notes automatically. No manual card creation. It also grades written answers with detailed AI feedback.' },
       { q: 'Does it work offline?', a: 'The interface is cached and sessions are stored locally. AI generation, grading, sign-in and sync require internet.' },

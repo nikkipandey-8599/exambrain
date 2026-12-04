@@ -71,6 +71,7 @@ export default function Home({ setScreen, user }) {
   }
 
   async function handleGenerate() {
+  if(useExamStore.getState().isGenerating) return
   setGenerateError(null)
   setJustGenerated(false)
   generateTrackedRef.current = false
@@ -91,7 +92,7 @@ export default function Home({ setScreen, user }) {
       const sid = await saveSession(user.id, { topic: content.topic, summary: content.summary, examContent: content, notes, mcqCount: content.quiz.length, cardCount: content.flashcards.length })
       await saveNote(user.id, sid, notes)
       if (!mounted.current) return
-      useExamStore.getState().resetQuiz()
+      useExamStore.getState().retakeFullQuiz()
       useExamStore.getState().resetFlashcards()
       setExamContent(content)
       setSessionId(sid)
@@ -145,7 +146,7 @@ export default function Home({ setScreen, user }) {
             </div>
             <div style={{ display: 'flex', gap: 6 }}>
               <NotesEditor notes={notes} />
-              <button onClick={resetAll} style={{ fontSize: '0.75rem', color: 'var(--text-muted)', background: 'none', border: '1px solid var(--border-strong)', borderRadius: 8, padding: '4px 10px', cursor: 'pointer', fontFamily: 'system-ui' }}>New</button>
+              <button onClick={resetAll} disabled={isGenerating} style={{ fontSize: '0.75rem', color: 'var(--text-muted)', background: 'none', border: '1px solid var(--border-strong)', borderRadius: 8, padding: '4px 10px', cursor: 'pointer', fontFamily: 'system-ui' }}>New</button>
             </div>
           </div>
           <div style={{ display: 'flex', gap: 8 }}>

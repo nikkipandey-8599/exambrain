@@ -1,11 +1,12 @@
 import { create } from 'zustand'
-import { shuffleArray } from '../utils/helpers'
+import { shuffleArray } from '../utils/helpers.js'
 
 const useExamStore = create((set, get) => ({
   // Session
   sessionId: null,
   notes: '',
   examContent: null,
+  fullExamContent: null,
   isGenerating: false,
   generateError: null,
   generationStage: '',
@@ -29,11 +30,16 @@ const useExamStore = create((set, get) => ({
   // Actions
   setNotes: (notes) => set({ notes }),
   setSessionId: (id) => set({ sessionId: id }),
-  setExamContent: (content) => set({ examContent: content }),
+  setExamContent: (content) => set({ examContent: content, fullExamContent: null }),
+  startWeakPractice: (questions) => set(state => {
+    if (!state.examContent || !questions?.length) return {}
+    return { fullExamContent: state.fullExamContent || state.examContent, examContent: {...state.examContent, quiz:questions}, quizMode:'mcq', currentQuestionIndex:0, answers:[], quizComplete:false, quizResults:null }
+  }),
+  retakeFullQuiz: () => set(state => ({examContent:state.fullExamContent || state.examContent, fullExamContent:null, quizMode:'mcq', currentQuestionIndex:0, answers:[], quizComplete:false, quizResults:null})),
   setGenerating: (val, stage = '') => set({ isGenerating: val, generationStage: stage }),
   setGenerateError: (err) => set({ generateError: err }),
 
-  setQuizMode: (mode) => set({ quizMode: mode, currentQuestionIndex: 0 }),
+  setQuizMode: (mode) => set({ quizMode: mode, currentQuestionIndex: 0, quizComplete: false }),
 
   setAnswer: (answer) => set(state => {
     const existing = state.answers.findIndex(a => a.id === answer.id)
@@ -122,6 +128,7 @@ const useExamStore = create((set, get) => ({
     sessionId: null,
     notes: '',
     examContent: null,
+    fullExamContent: null,
     isGenerating: false,
     generateError: null,
     generationStage: '',

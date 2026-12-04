@@ -3,6 +3,8 @@ import { useState, useEffect, useRef } from 'react'
 import { BookOpen, CreditCard, Upload, AlertTriangle, Download, Share2 } from 'lucide-react'
 import useExamStore from '../store/examStore'
 import { getScoreLabel, getScoreColor, getTopicAccuracy } from '../utils/helpers'
+import { showToast } from '../components/Toast'
+import { calculateReportScore } from '../utils/reportScore.js'
 import ShareCard from '../components/ShareCard'
 import RetryWeakButton from '../components/RetryWeakButton'
 import { fireConfetti } from '../utils/confetti'
@@ -42,8 +44,12 @@ async function exportPDF(examContent, answers, overallPct, topicData) {
   doc.setFontSize(20); doc.setFont('helvetica','bold'); doc.setTextColor(255,255,255)
   doc.text('ExamBrain — Exam Report', M, 16)
   doc.setFontSize(10); doc.setFont('helvetica','normal')
-  doc.text(`Topic: ${examContent.topic || 'N/A'}   |   Date: ${new Date().toLocaleDateString()}`, M, 24)
-  y = 38
+  const heading = doc.splitTextToSize(`Topic: ${examContent.topic || 'N/A'}`, W-2*M)
+  doc.text(`Date: ${new Date().toLocaleDateString()}`, M, 24)
+  y=38
+  doc.setTextColor(92,74,30)
+  for(const line of heading){checkPage(6);doc.text(line,M,y);newLine(5)}
+  newLine(5)
   const scoreColor = overallPct >= 90 ? [39,110,50] : overallPct >= 70 ? [146,64,14] : overallPct >= 50 ? [180,83,9] : [139,26,26]
   addText(`Overall Score: ${overallPct}%`, M, 18, 'bold', scoreColor); newLine(10)
   const mcqAnswers = answers.filter(a => a.type === 'mcq')
@@ -52,15 +58,18 @@ async function exportPDF(examContent, answers, overallPct, topicData) {
   if (examContent.summary) {
     checkPage()
     addText('Summary', M, 13, 'bold'); newLine(6)
-    doc.setFontSize(10); doc.setFont('helvetica','normal'); doc.setTextColor(71,85,105)
+    doc.setFontSize(10); doc.setFont('helvetica','normal'); doc.setTextColor(92,74,30)
     const lines = doc.splitTextToSize(examContent.summary, W - M * 2)
-    doc.text(lines, M, y); y += lines.length * 5 + 6
+    for(const line of lines){checkPage(6);doc.text(line,M,y);newLine(5)}
+    newLine(6)
   }
   checkPage(20); addText('Topic Breakdown', M, 13, 'bold'); newLine(8)
   topicData.forEach(t => {
     checkPage(12)
     const c = t.pct >= 70 ? [39,110,50] : t.pct >= 40 ? [180,83,9] : [139,26,26]
-    addText(`${t.topic}`, M, 10, 'normal', [44,31,5])
+    doc.setFont('helvetica','normal');doc.setFontSize(10)
+    const labelLines=doc.splitTextToSize(String(t.topic), W-M*2-40)
+    for(const [index,line] of labelLines.entries()){checkPage(12);addText(line,M,10,'normal',[44,31,5]);if(index<labelLines.length-1)newLine(5)}
     addText(`${t.correct}/${t.total} (${t.pct}%)`, W-M-30, 10, 'bold', c)
     newLine(7)
     doc.setFillColor(232,224,196); doc.rect(M, y-3, W-M*2, 3,'F')
@@ -72,7 +81,7 @@ async function exportPDF(examContent, answers, overallPct, topicData) {
 }
 
 export default function Report({ setScreen, onRecordStudy, user }) {
-  const { examContent, answers, sessionId, resetQuiz, setExamContent } = useExamStore()
+  const { examContent, answers, sessionId, fullExamContent, startWeakPractice, retakeFullQuiz } = useExamStore()
   const [exporting, setExporting] = useState(false)
   const [showShare, setShowShare] = useState(false)
   const [confettiFired, setConfettiFired] = useState(false)
@@ -84,7 +93,9 @@ export default function Report({ setScreen, onRecordStudy, user }) {
   const mcqTotal = examContent?.quiz?.length || 0
   const mcqPct = mcqTotal ? Math.round((mcqCorrect / mcqTotal) * 100) : 0
   const avgShort = shortAnswers.length ? Math.round(shortAnswers.reduce((s,a) => s+(a.score||0), 0) / shortAnswers.length) : null
-  const overallPct = Math.round((mcqPct + (avgShort ?? mcqPct)) / 2)
+  const overallPct = calculateReportScore(mcqAnswers.length, mcqPct, avgShort)
+  const mcqWrong = mcqAnswers.length - mcqCorrect
+  const mcqUnanswered = Math.max(0,mcqTotal-mcqAnswers.length)
   const scoreLabel = getScoreLabel(overallPct)
   const scoreColor = getScoreColor(overallPct)
   const topicData = getTopicAccuracy([...mcqAnswers, ...shortAnswers])
@@ -94,6 +105,7 @@ export default function Report({ setScreen, onRecordStudy, user }) {
     if (!examContent || !answers.length || !user || !sessionId || confettiFired) return
     setConfettiFired(true)
     fireConfetti(overallPct)
+    if (fullExamContent) return // subset practice must not replace the full-session result
     const persist = async () => {
       const previous = await getResultsBySession(user.id, sessionId)
       if (previous.some(r => JSON.stringify(r.answers) === JSON.stringify(answers))) return
@@ -121,9 +133,7 @@ export default function Report({ setScreen, onRecordStudy, user }) {
 
   // Retry weak questions — filter exam content to only weak Qs
   function handleRetryWeak(weakQuestions) {
-    const weakContent = { ...examContent, quiz: weakQuestions }
-    setExamContent(weakContent)
-    resetQuiz()
+    startWeakPractice(weakQuestions)
     setScreen('quiz')
   }
 
@@ -136,14 +146,14 @@ export default function Report({ setScreen, onRecordStudy, user }) {
   async function handleExport() {
     setExporting(true)
     try { await exportPDF(examContent, answers, overallPct, topicData) }
-    catch(e) { console.error(e) }
+    catch(e) { showToast.error('Could not export report. Please try again.') }
     finally { setExporting(false) }
   }
 
   return (
     <div className="page animate-fadeIn" style={{ padding: '1.25rem' }}>
       {showShare && (
-        <ShareCard examContent={examContent} overallPct={overallPct} mcqCorrect={mcqCorrect} mcqTotal={mcqTotal} topicData={topicData} onClose={() => setShowShare(false)} />
+        <ShareCard examContent={examContent} overallPct={overallPct} mcqCorrect={mcqCorrect} mcqTotal={mcqTotal} mcqAnswered={mcqAnswers.length} topicData={topicData} onClose={() => setShowShare(false)} />
       )}
 
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
@@ -172,7 +182,7 @@ export default function Report({ setScreen, onRecordStudy, user }) {
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 8, marginBottom: '1.25rem' }}>
         {[
           ['✅', `${mcqCorrect}/${mcqTotal}`, 'Correct', 'var(--success)'],
-          ['❌', `${mcqTotal-mcqCorrect}/${mcqTotal}`, 'Wrong', 'var(--danger)'],
+          ['❌', `${mcqWrong}/${mcqTotal}`, 'Wrong', 'var(--danger)'],
           ['📊', `${mcqPct}%`, 'MCQ', 'var(--brand-400)'],
         ].map(([e, v, l, c]) => (
           <div key={l} className="card" style={{ textAlign: 'center', padding: '0.85rem 0.5rem' }}>
@@ -182,6 +192,8 @@ export default function Report({ setScreen, onRecordStudy, user }) {
         ))}
       </div>
 
+      {fullExamContent && <p role="status" style={{marginBottom:12}}>Weak-question practice result — your original full quiz score is unchanged.</p>}
+      {mcqUnanswered>0 && <p style={{marginBottom:12,color:'var(--text-secondary)'}}>{mcqUnanswered} MCQs unanswered. MCQ accuracy uses the full question count.</p>}
       {/* Weak topic alert */}
       {weakestTopic && weakestTopic.pct < 60 && (
         <div style={{ background: 'rgba(245,158,11,0.1)', border: '1px solid rgba(245,158,11,0.3)', borderRadius: 12, padding: '0.85rem 1rem', marginBottom: '1rem', display: 'flex', gap: 10 }}>
@@ -251,7 +263,7 @@ export default function Report({ setScreen, onRecordStudy, user }) {
         {/* ── PHASE 4: Retry Weak Questions ── */}
         <RetryWeakButton answers={answers} examContent={examContent} onRetry={handleRetryWeak} />
 
-        <button className="btn-primary" onClick={() => { resetQuiz(); setScreen('quiz') }} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
+        <button className="btn-primary" onClick={() => { retakeFullQuiz(); setScreen('quiz') }} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
           <BookOpen size={16} /> Retake Full Quiz
         </button>
         <button className="btn-secondary" onClick={() => setScreen('flashcards')} style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>

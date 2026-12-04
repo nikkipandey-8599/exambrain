@@ -1,4 +1,4 @@
-import { SCORE_LABELS } from './constants'
+import { SCORE_LABELS } from './constants.js'
 
 export function getScoreLabel(pct) {
   return SCORE_LABELS.find(s => pct >= s.min) || SCORE_LABELS[SCORE_LABELS.length - 1]

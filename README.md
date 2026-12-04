@@ -4,7 +4,7 @@
 
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-exambrain.me-92400E?style=for-the-badge)](https://exambrain.me)
 [![React](https://img.shields.io/badge/React-18-61DAFB?style=for-the-badge&logo=react)](https://react.dev)
-[![Vite](https://img.shields.io/badge/Vite-5-646CFF?style=for-the-badge&logo=vite)](https://vite.dev)
+[![Vite](https://img.shields.io/badge/Vite-8-646CFF?style=for-the-badge&logo=vite)](https://vite.dev)
 [![Supabase](https://img.shields.io/badge/Supabase-Auth%20%26%20Database-3FCF8E?style=for-the-badge&logo=supabase)](https://supabase.com)
 [![PWA](https://img.shields.io/badge/PWA-Installable-5A0FC8?style=for-the-badge)](https://web.dev/progressive-web-apps/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-22c55e?style=for-the-badge)](LICENSE)
@@ -43,9 +43,10 @@ Generated material is intended to be grounded in the notes provided by the stude
 ### 3. AI provider fallback
 AI requests are handled by the server-side `/api/generate` endpoint. The default provider order is:
 
-1. OpenRouter
+1. Groq
 2. Google Gemini
-3. Groq
+3. OpenRouter
+4. Cloudflare Workers AI (optional)
 
 The provider order and model lists can be configured through server environment variables. If a provider is unavailable or returns an invalid response, the backend can try another configured provider.
 
@@ -64,6 +65,7 @@ The provider order and model lists can be configured through server environment 
 - Mark cards as mastered.
 - Track mastery progress.
 - Text-to-speech using the browser's Web Speech API.
+- Account-scoped spaced repetition with adaptive recall intervals, stored on the current device.
 
 ### 6. Reports and study history
 - Score summary with correct, incorrect, and accuracy statistics.
@@ -73,6 +75,7 @@ The provider order and model lists can be configured through server environment 
 - Shareable score card.
 - Local session history stored with IndexedDB.
 - Cloud session and result sync through Supabase for signed-in users.
+- Reopen saved kits for practice without regenerating them; daily recommendations prioritize due cards.
 
 ### 7. Streaks and achievements
 - Daily study streak tracking.
@@ -82,8 +85,8 @@ The provider order and model lists can be configured through server environment 
 
 ### 8. Accounts and cloud sync
 - Supabase authentication.
-- Google and GitHub sign-in options.
-- Sign-in required to use the study app.
+- Google, GitHub, Discord, and email/password sign-in; password recovery.
+- Sign-in required for personalized AI study kits; public tools and guides need no account.
 - Cloud storage for study sessions and results.
 - Local-to-cloud session migration after sign-in.
 
@@ -102,6 +105,7 @@ The provider order and model lists can be configured through server environment 
 - Students can rate whether a study kit was helpful, somewhat helpful, or not helpful, and leave an optional comment.
 - Admin-only Feedback dashboard for viewing feedback submissions and rating summaries.
 - Feedback dashboard includes a manual refresh control and displays recent submissions.
+- Optional daily activity reporting for returning users and account-scoped email preferences are implemented; hosted database configuration and live verification are required.
 
 ### 11. Progressive Web App
 - Installable on supported Android, iOS, and desktop browsers.
@@ -110,11 +114,21 @@ The provider order and model lists can be configured through server environment 
 - Custom app icons and mobile-first layout.
 
 ### 12. Product analytics and interface
-- Google Analytics 4 event tracking for key app actions.
+- Optional, opt-in Google Analytics 4 event tracking for key app actions; no study topics intentionally sent.
 - Responsive, mobile-first interface.
 - Warm cream and brown visual theme.
 - Landing page with feature overview, FAQs, and calls to action.
 - Lightweight animations and Vanta.js visual effects where supported.
+- Founder section and referral links to NotesHub.
+
+### 13. Independent study tools and resources
+- [Study tools](https://exambrain.me/tools.html): sample quiz, focus timer, manual recall cards, exam countdown and revision planner.
+- Local keyword extraction, extractive summary and fill-in-the-blank practice using rule-based algorithms, not paid AI APIs.
+- [Study guides](https://exambrain.me/guides/index.html) for active recall, flashcards, written answers and revision planning.
+- Public About, Contact, Privacy and Terms pages.
+- AdSense ownership verification files prepared; advertisements are not active in this release candidate.
+
+> v3.0 release candidate: the links above refer to intended production URLs. Newly added pages and features may not appear on the live site until the release is deployed.
 
 ---
 
@@ -123,13 +137,13 @@ The provider order and model lists can be configured through server environment 
 | Area | Technology |
 |---|---|
 | Frontend | React 18 |
-| Build tool | Vite 5 |
+| Build tool | Vite 8 |
 | Routing | React Router |
 | UI icons | Lucide React |
 | State management | Zustand |
 | Authentication | Supabase Auth |
 | Database | Supabase Postgres |
-| AI generation | OpenRouter, Google Gemini, Groq |
+| AI generation | Groq, Google Gemini, OpenRouter, optional Cloudflare Workers AI |
 | Image OCR | Groq Vision and Tesseract.js fallback |
 | Serverless API | Vercel Functions |
 | Email notifications | Resend |
@@ -149,6 +163,7 @@ The browser sends authenticated requests to ExamBrain's API routes rather than c
 - `POST /api/generate` — validates the signed-in user, checks the AI quota, and runs the configured provider fallback.
 - `POST /api/ocr` — validates the signed-in user and extracts text from supported images using Groq Vision.
 - `POST /api/review-reply` — verifies the administrator, saves a review reply, looks up the review owner's email, and requests an email notification through Resend.
+- `GET /api/admin-activity` — verified administrator-only, opt-in activity report; requires database configuration.
 - `api/_auth.js` — shared authentication and quota guard for AI endpoints.
 
 The AI quota guard uses the Supabase `consume_ai_quota` database function. If the quota service cannot be verified, AI requests are refused rather than sent without rate-limit protection.
@@ -158,7 +173,7 @@ The AI quota guard uses the Supabase `consume_ai_quota` database function. If th
 ## Getting started
 
 ### Requirements
-- Node.js 18 or newer
+- Node.js 22.12 or newer (Node 22 LTS recommended)
 - npm
 - A Supabase project
 - At least one AI provider API key for AI generation
@@ -169,12 +184,12 @@ The AI quota guard uses the Supabase `consume_ai_quota` database function. If th
 ```bash
 git clone https://github.com/nikkipandey-8599/exambrain.git
 cd exambrain
-npm install
+npm ci
 ```
 
 ### 2. Configure environment variables
 
-Create a local `.env` file and configure the values below. Do not commit real secrets to GitHub.
+Create a local `.env.local` file (see `.env.example`) and configure the values below. Do not commit real secrets to GitHub.
 
 **Frontend variables**
 
@@ -193,7 +208,7 @@ GEMINI_API_KEY=your_gemini_api_key
 GROQ_API_KEY=your_groq_api_key
 ```
 
-The AI provider keys are optional individually; the backend skips providers whose keys are not configured. The default provider order is OpenRouter, Gemini, then Groq.
+The AI provider keys are optional individually; the backend skips providers whose keys are not configured. The default provider order is Groq, Gemini, OpenRouter, then Cloudflare Workers AI (when configured). Set `AI_PROVIDER_ORDER` to override it. Optional Workers AI credentials are `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_AI_TOKEN` (server-only).
 
 For server-side Supabase access, the API accepts `SUPABASE_URL` and `SUPABASE_ANON_KEY`; if these are not set, it can use the corresponding `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` values.
 
@@ -202,6 +217,7 @@ For server-side Supabase access, the API accepts `SUPABASE_URL` and `SUPABASE_AN
 ```env
 RESEND_API_KEY=your_resend_api_key
 SUPABASE_SERVICE_ROLE_KEY=your_supabase_service_role_key
+EXAMBRAIN_ADMIN_USER_ID=your_admin_auth_uuid
 ```
 
 Keep `RESEND_API_KEY` and `SUPABASE_SERVICE_ROLE_KEY` server-side only. Never prefix secret keys with `VITE_`, expose them in browser code, or commit them to the repository.
@@ -210,11 +226,11 @@ Keep `RESEND_API_KEY` and `SUPABASE_SERVICE_ROLE_KEY` server-side only. Never pr
 
 1. Create a Supabase project.
 2. Run the repository's `SUPABASE_SETUP.sql` in the Supabase SQL Editor to create the sessions and results tables.
-3. Enable the authentication providers you intend to use, including Google and GitHub if required.
+3. Enable the authentication providers you intend to use, including Google, GitHub and Discord if required.
 4. Configure the Supabase authentication Site URL and redirect URLs for your local and deployed app.
 5. Ensure the database also has the `reviews` and `generation_feedback` tables used by the app, plus the `consume_ai_quota` function required by the AI API guard.
 
-**Database setup note:** The current repository includes `SUPABASE_SETUP.sql` for sessions and results. The additional reviews, generation-feedback, and AI-quota database setup scripts are not currently included in the repository. A fresh Supabase project needs those database objects configured separately before those features can work.
+**Database setup note:** The current repository includes `SUPABASE_SETUP.sql` for sessions and results. The `docs/sql/` directory includes quota concurrency, session compatibility, review security, optional activity, email preferences and activity retention scripts. Base `reviews`, `generation_feedback` and `ai_usage` objects still need separate setup on a fresh project; the incremental scripts are not a complete fresh-install schema. Review [database verification](docs/database-ci.md) and test in isolation before applying changes.
 
 ### 4. Run the frontend locally
 
@@ -222,7 +238,18 @@ Keep `RESEND_API_KEY` and `SUPABASE_SERVICE_ROLE_KEY` server-side only. Never pr
 npm run dev
 ```
 
-The Vite development server runs the frontend. The `/api/*` routes are Vercel serverless functions, so use a Vercel-compatible local environment when testing the complete API workflow.
+The Vite development server runs the frontend. For the complete app including serverless API routes, use `npm run dev:full` with a configured `.env.local` and Vercel CLI access. Default Vercel development URL is `http://localhost:3000`.
+
+### Local verification
+
+```bash
+npm test
+npm audit --omit=dev
+npm run build
+npm run dev:full
+```
+
+[Release verification](https://github.com/nikkipandey-8599/exambrain/actions) runs application checks and isolated PostgreSQL policy tests. These do not replace live Supabase and browser acceptance tests.
 
 ### 5. Deploy to Vercel
 
@@ -254,6 +281,10 @@ exambrain/
 │   ├── services/                # Supabase, AI, file parsing, local database
 │   ├── store/                   # Zustand app state
 │   └── utils/                   # Analytics and shared helpers
+├── docs/                        # Release documentation and incremental SQL
+├── tests/                       # Application and isolated SQL tests
+├── .github/workflows/            # Release verification CI
+├── LICENSE                      # MIT license
 ├── SUPABASE_SETUP.sql           # Sessions and results schema
 ├── vercel.json                  # Vercel build, function, and security settings
 ├── vite.config.js               # Vite and PWA configuration
@@ -269,7 +300,7 @@ exambrain/
 - AI requests are checked against per-user and global quotas through Supabase.
 - The quota guard fails closed if it cannot verify the quota result.
 - The admin review-reply endpoint independently checks the signed-in administrator's email.
-- The Supabase service-role key is used only by the server-side review-reply endpoint.
+- The Supabase service-role key is used only server-side for authorized review replies and admin activity reports. Admin activity requires a verified account UUID.
 - User-generated review content is HTML-escaped before being inserted into notification emails.
 - Vercel response headers include protections such as HSTS, content-type sniffing protection, and a restrictive referrer policy.
 
@@ -298,7 +329,7 @@ Availability of installation options depends on the browser and device.
 - AI generation and online AI grading need an internet connection and depend on configured provider availability, quotas, and model limits.
 - Offline grading is a keyword-based fallback; it is not equivalent to AI grading.
 - OCR fallback quality can vary with image clarity and text layout.
-- The repository currently does not include all SQL migrations needed to create the reviews, generation-feedback, and AI-quota database objects on a brand-new Supabase project.
+- A brand-new Supabase project needs the base reviews, generation-feedback and AI usage tables in addition to the incremental scripts. Optional activity and email features need migrations and live verification; Resend marketing is not enabled.
 
 ---
 
@@ -315,13 +346,15 @@ Issues, bug reports, and practical improvement suggestions are welcome. For subs
 
 ## License
 
-This project is licensed under the [MIT License](LICENSE).
+This project is licensed under the [MIT License](LICENSE). Copyright © 2026 Nikki Pandey. Third-party dependencies retain their respective licenses.
 
 ---
 
 ## Built by
 
-**Nikki Pandey** · [GitHub](https://github.com/nikkipandey-8599)
+**Nikki Pandey** · Third-year B.Sc. IT student · Independent developer
+
+[GitHub](https://github.com/nikkipandey-8599) · [LinkedIn](https://www.linkedin.com/in/nikki-pandey-b26400345/) · [NotesHub](https://noteshub.tech)
 
 ExamBrain is an independently built student project created to make exam preparation more accessible and structured.
 

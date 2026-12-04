@@ -52,7 +52,7 @@ export default async function handler(req, res) {
 
     const admin = await authRes.json()
 
-    if (admin.email?.toLowerCase() !== ADMIN_EMAIL.toLowerCase()) {
+    if (!admin.email_confirmed_at || admin.email?.toLowerCase() !== ADMIN_EMAIL.toLowerCase() || (process.env.EXAMBRAIN_ADMIN_USER_ID && admin.id !== process.env.EXAMBRAIN_ADMIN_USER_ID)) {
       return json(res, 403, { error: 'Admin access required' })
     }
 

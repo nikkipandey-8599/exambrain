@@ -11,7 +11,7 @@ import InstallBanner from './components/InstallBanner'
 import BadgeToast from './components/BadgeToast'
 import Onboarding from './components/Onboarding'
 import SyncBanner from './components/SyncBanner'
-import { ToastProvider } from './components/Toast'
+import { ToastProvider, showToast } from './components/Toast'
 import Landing from './pages/Landing'
 
 
@@ -84,6 +84,7 @@ function AppContent() {
   }, [user?.id])
 
   function navigate(s) {
+    if(s!=='home' && useExamStore.getState().isGenerating){showToast.info('Your study kit is generating. Please stay on Notes until it finishes.');return}
     setScreen(s)
     trackTabView(s) // track every tab switch
   }
@@ -117,7 +118,7 @@ function AppContent() {
         <div key={user.id} className="study-shell">
           <div className="study-header"><Header
             streak={streak}
-            onGoHome={() => { if (/^\/app\/?$/.test(window.location.pathname)) window.history.replaceState(null, '', '/'); setView('landing') }}
+            onGoHome={() => { if(useExamStore.getState().isGenerating){showToast.info('Please wait for generation to finish.');return} if (/^\/app\/?$/.test(window.location.pathname)) window.history.replaceState(null, '', '/'); setView('landing') }}
             user={user}
             onSignOut={signOut}
             onShowAuth={() => setShowAuth(true)}
@@ -134,7 +135,7 @@ function AppContent() {
               <div className="account-settings-heading"><div><p className="settings-eyebrow">YOUR ACCOUNT</p><h1 id="account-settings-title">Account settings</h1><p>Choose what you share and how we stay in touch. Both options are voluntary.</p></div><button className="btn-secondary" onClick={()=>navigate('home')}>Back to Notes</button></div>
               <ActivityPreference key={user.id} user={user} />
               {screen === 'settings' && <EmailPreference key={'email-'+user.id} user={user} />}
-              <div className="settings-links"><a href="/privacy.html">Privacy policy</a><a href="/contact.html">Get help</a></div>
+              <div className="settings-links"><button className="btn-secondary" style={{width:'auto'}} onClick={()=>window.dispatchEvent(new Event('exambrain-analytics-settings'))}>Analytics settings</button><a href="/privacy.html">Privacy policy</a><a href="/contact.html">Get help</a></div>
             </section>
             <div key={screen} className="tab-page">
               <AppErrorBoundary key={screen}><Suspense fallback={<LoadingScreen />}>

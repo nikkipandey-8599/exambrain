@@ -11,11 +11,13 @@ function enableAnalytics() {
   window.dataLayer = window.dataLayer || []
   window.gtag = function () { window.dataLayer.push(arguments) }
   window.gtag('js', new Date())
-  window.gtag('config', ID, { page_location: location.origin + location.pathname, page_referrer: '', allow_google_signals: false, allow_ad_personalization_signals: false })
+  window.gtag('config', ID, { page_location: location.origin + location.pathname, page_referrer: '', allow_google_signals: false, allow_ad_personalization_signals: false, send_page_view: false })
   const script = document.createElement('script')
   script.async = true
   script.src = 'https://www.googletagmanager.com/gtag/js?id=' + ID
+  script.onerror = () => { window.__exambrainAnalyticsLoaded=false; script.remove() }
   document.head.appendChild(script)
+  window.gtag('event','page_view',{page_location:location.origin+location.pathname,page_referrer:''})
 }
 export default function AnalyticsConsent() {
   const [choice, setChoice] = useState(savedChoice)

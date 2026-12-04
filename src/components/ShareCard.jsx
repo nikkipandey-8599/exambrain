@@ -1,8 +1,9 @@
 import { useState } from 'react'
+import { showToast } from './Toast'
 import { Share2, Download, X } from 'lucide-react'
 import { getScoreColor, getScoreLabel } from '../utils/helpers'
 
-export default function ShareCard({ examContent, overallPct, mcqCorrect, mcqTotal, topicData, onClose }) {
+export default function ShareCard({ examContent, overallPct, mcqCorrect, mcqTotal, mcqAnswered=mcqTotal, topicData, onClose }) {
   const [sharing, setSharing] = useState(false)
   const scoreColor = getScoreColor(overallPct)
   const label = getScoreLabel(overallPct)
@@ -41,7 +42,7 @@ export default function ShareCard({ examContent, overallPct, mcqCorrect, mcqTota
           }
         }
       }
-    } catch (e) { console.error(e) }
+    } catch (e) { if(e?.name!=='AbortError')showToast.error('Could not share or save your result. Please try again.') }
     finally { setSharing(false) }
   }
 
@@ -90,8 +91,8 @@ export default function ShareCard({ examContent, overallPct, mcqCorrect, mcqTota
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 8, marginBottom: '1.25rem' }}>
           {[
             ['✅', mcqCorrect, 'Correct'],
-            ['❌', mcqTotal - mcqCorrect, 'Wrong'],
-            ['📊', `${Math.round((mcqCorrect/mcqTotal)*100)}%`, 'MCQ']
+            ['❌', mcqAnswered - mcqCorrect, 'Wrong'],
+            ['📊', mcqTotal ? `${Math.round((mcqCorrect/mcqTotal)*100)}%` : '—', 'MCQ']
           ].map(([e, v, l]) => (
             <div key={l} style={{ background: '#F3EDD0', borderRadius: 12, padding: '0.6rem', textAlign: 'center' }}>
               <p style={{ fontSize: 10, color: '#5C4A1E', marginBottom: 3 }}>{e} {l}</p>
@@ -120,7 +121,7 @@ export default function ShareCard({ examContent, overallPct, mcqCorrect, mcqTota
       </div>
 
       {/* Action buttons */}
-      <div style={{ display: 'flex', gap: 10, width: 340 }}>
+      <div style={{ display: 'flex', gap: 10, width: '100%', maxWidth: 340 }}>
         <button onClick={() => handleShare(false)} disabled={sharing} style={{
           flex: 2, padding: '0.85rem', borderRadius: 12, border: 'none',
           background: '#92400E', color: 'white', fontWeight: 600, fontSize: '0.9rem',

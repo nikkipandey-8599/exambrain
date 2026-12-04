@@ -226,7 +226,7 @@ function MCQQuestion({
             border = 'var(--border)'
           }
         } else if (opt === pendingSelect) {
-          bg = 'rgba(79,110,247,0.1)'
+          bg = 'rgba(146,64,14,0.1)'
           border = 'var(--brand-500)'
         }
 
@@ -697,6 +697,8 @@ function ShortQuestion({
 export default function Quiz({ setScreen, user }) {
   const {
     examContent,
+    fullExamContent,
+    retakeFullQuiz,
     quizMode,
     setQuizMode,
     currentQuestionIndex,
@@ -711,6 +713,7 @@ export default function Quiz({ setScreen, user }) {
 
   const [pendingSelect, setPendingSelect] = useState(null)
   const [timedMode, setTimedMode] = useState(false)
+  useEffect(() => { setPendingSelect(null) }, [currentQuestionIndex, quizMode, examContent])
 
   const handleTimeUp = useCallback(() => {
     const questions =
@@ -881,10 +884,11 @@ export default function Quiz({ setScreen, user }) {
             <button
               className="btn-secondary"
               style={{ width: '100%' }}
-              onClick={resetQuiz}
+              onClick={fullExamContent ? retakeFullQuiz : resetQuiz}
             >
-              Retake Quiz
+              {fullExamContent ? 'Retake Full Quiz' : 'Retake Quiz'}
             </button>
+            {!fullExamContent && <button className="btn-secondary" onClick={()=>setQuizMode(quizMode==='mcq'?'short':'mcq')}>{quizMode==='mcq'?'Practise short answers':'Practise MCQs'}</button>}
           </div>
         </div>
 
@@ -914,7 +918,7 @@ export default function Quiz({ setScreen, user }) {
             'short',
             `Short (${examContent.shortAnswer?.length})`
           ]
-        ].map(([m, l]) => (
+        ].filter(([m])=>!fullExamContent||m==='mcq').map(([m, l]) => (
           <button
             key={m}
             onClick={() => setQuizMode(m)}
@@ -1065,7 +1069,7 @@ export default function Quiz({ setScreen, user }) {
                 100
               }%`,
               background:
-                'linear-gradient(90deg,var(--brand-500),#818cf8)'
+                'linear-gradient(90deg,var(--brand-500),#B45309)'
             }}
           />
         </div>

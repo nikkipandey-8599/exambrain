@@ -1,0 +1,7 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import store from '../src/store/examStore.js'
+import {calculateReportScore} from '../src/utils/reportScore.js'
+test('weak practice preserves original quiz and full retake restores it',()=>{const original={quiz:Array.from({length:20},(_,i)=>({id:String(i)})),shortAnswer:Array(7).fill({}),flashcards:Array(20).fill({})};store.getState().resetAll();store.getState().setExamContent(original);store.getState().startWeakPractice(original.quiz.slice(0,3));assert.equal(store.getState().examContent.quiz.length,3);store.getState().startWeakPractice(original.quiz.slice(0,1));store.getState().retakeFullQuiz();assert.equal(store.getState().examContent,original);assert.equal(store.getState().fullExamContent,null);assert.equal(store.getState().quizMode,'mcq');store.getState().resetAll()})
+test('switching question sections clears completion without deleting answers',()=>{store.getState().resetAll();store.setState({quizComplete:true,answers:[{id:'q1'}]});store.getState().setQuizMode('short');assert.equal(store.getState().quizComplete,false);assert.equal(store.getState().answers.length,1);store.getState().resetAll()})
+test('short-answer-only report does not halve the score',()=>{assert.equal(calculateReportScore(0,0,80),80);assert.equal(calculateReportScore(20,50,null),50);assert.equal(calculateReportScore(20,50,80),65);assert.equal(calculateReportScore(0,0,null),0)})

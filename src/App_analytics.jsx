@@ -42,7 +42,7 @@ export default function App() {
 }
 
 function AppContent() {
-  const [view, setView] = useState('landing')
+  const [view, setView] = useState(() => /^\/app\/?$/.test(window.location.pathname) ? 'app' : 'landing')
   const [screen, setScreen] = useState('home')
   const [showAuth, setShowAuth] = useState(false)
   const [showSyncBanner, setShowSyncBanner] = useState(false)
@@ -111,7 +111,7 @@ function AppContent() {
         <div key={user.id} className="study-shell">
           <div className="study-header"><Header
             streak={streak}
-            onGoHome={() => setView('landing')}
+            onGoHome={() => { if (/^\/app\/?$/.test(window.location.pathname)) window.history.replaceState(null, '', '/'); setView('landing') }}
             user={user}
             onSignOut={signOut}
             onShowAuth={() => setShowAuth(true)}

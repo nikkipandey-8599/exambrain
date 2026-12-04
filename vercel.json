@@ -57,11 +57,24 @@
           "value": "no-referrer"
         }
       ]
+    },
+    {
+      "source": "/app",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, follow"
+        }
+      ]
     }
   ],
   "rewrites": [
     {
       "source": "/reset-password",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/app",
       "destination": "/index.html"
     }
   ]

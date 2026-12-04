@@ -269,6 +269,17 @@ const t = T.en
 
       <hr style={hr} />
 
+      <section style={S} aria-labelledby="study-guides-heading">
+        <p style={lbl}>FREE STUDY RESOURCES</p>
+        <h2 id="study-guides-heading" style={H2}>Study guides for exam preparation.</h2>
+        <p style={{ ...sub, marginBottom: '1rem' }}>Practical tips for using notes, quizzes and flashcards more effectively.</p>
+        <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,240px),1fr))', gap:12, marginBottom:'1rem' }}>
+          {[{"href":"/guides/notes-to-mcq.html","label":"How to turn lecture notes into MCQs"},{"href":"/guides/flashcards-from-notes.html","label":"How to make flashcards from your notes"},{"href":"/guides/short-answer-practice.html","label":"How to practise short-answer exam questions"},{"href":"/guides/exam-revision-plan.html","label":"A seven-day exam revision plan"},{"href":"/guides/pdf-to-quiz.html","label":"How to turn a PDF into a practice quiz"}].map(guide => <a key={guide.href} href={guide.href} style={{ background:C.cream2, border:'1px solid '+C.border, borderRadius:12, padding:'1rem', color:C.accent, fontFamily:'system-ui', fontWeight:600 }}>{guide.label}</a>)}
+        </div>
+        <a href="/guides/index.html" style={{color:C.accent,fontFamily:'system-ui'}}>Explore all study guides →</a>
+      </section>
+      <hr style={hr} />
+
       {/* FAQ */}
       <section style={S}>
         <FadeIn>

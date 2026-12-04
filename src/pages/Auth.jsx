@@ -1,5 +1,6 @@
 import { trackSignIn, trackSignUp } from '../utils/analytics'
-import { useState } from 'react'
+import { useState, useEffect, useRef } from 'react'
+import { loadVanta, initNet } from '../utils/vanta'
 import {
   signInWithGoogle, signInWithGitHub, signInWithDiscord,
   signUpWithEmail, signInWithEmail, resetPassword
@@ -25,6 +26,13 @@ export default function Auth({ onBack, mandatory = false }) {
   const [forgotSent, setForgotSent] = useState(false)
 
   const isSignUp = tab === 'signup'
+  const netRef = useRef(null)
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    let active = true, effect
+    loadVanta('net').then(() => { if (active && netRef.current) effect = initNet(netRef.current, false) }).catch(() => {})
+    return () => { active = false; effect?.destroy() }
+  }, [])
 
   // Reset email form when switching tabs
   function switchTab(t) {
@@ -119,8 +127,9 @@ export default function Auth({ onBack, mandatory = false }) {
       position: 'fixed', inset: 0, zIndex: 200, overflow: 'hidden',
       background: C.cream, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem'
     }}>
+      <div ref={netRef} aria-hidden="true" style={{position:'absolute',inset:0,opacity:.58,pointerEvents:'none'}} />
       {/* Overlay */}
-      <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(ellipse at top, #F3EDD0, transparent 65%)', zIndex: 0 }} />
+      <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(ellipse at center, rgba(255,253,242,.9) 0%, rgba(255,253,242,.25) 55%, transparent 85%)', zIndex: 0 }} />
 
       <div className="animate-scaleIn" style={{
         position: 'relative', zIndex: 1,
@@ -238,7 +247,7 @@ export default function Auth({ onBack, mandatory = false }) {
               <button onClick={handleDiscord} disabled={!!loading} style={{
                 display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10,
                 padding: '0.82rem', borderRadius: 10, border: `1px solid ${C.border}`,
-                background: '#5865F2', color: '#fff', fontSize: '0.9rem', fontWeight: 600,
+                background: C.accent, color: '#fff', fontSize: '0.9rem', fontWeight: 600,
                 cursor: loading ? 'not-allowed' : 'pointer',
                 opacity: loading && loading !== 'discord' ? 0.45 : 1,
                 transition: 'all 0.18s', fontFamily: 'system-ui',

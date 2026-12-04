@@ -7,17 +7,18 @@ function loadScript(src) {
     if (document.querySelector(`script[src="${src}"]`)) { res(); return }
     const s = document.createElement('script')
     s.src = src; s.async = true
-    s.onload = res; s.onerror = () => rej(new Error(`Failed: ${src}`))
+    s.onload = res; s.onerror = () => { delete cache[src]; s.remove(); rej(new Error(`Failed: ${src}`)) }
     document.head.appendChild(s)
   })
   return cache[src]
 }
 
-export async function loadVanta() {
+export async function loadVanta(effect) {
   await loadScript('https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js')
-  await loadScript('https://cdn.jsdelivr.net/npm/vanta@0.5.24/dist/vanta.birds.min.js')
-  await loadScript('https://cdn.jsdelivr.net/npm/vanta@0.5.24/dist/vanta.waves.min.js')
-  await loadScript('https://cdn.jsdelivr.net/npm/vanta@0.5.24/dist/vanta.net.min.js')
+  const effects = ['birds', 'waves', 'net']
+  for (const name of effect && effects.includes(effect) ? [effect] : effects) {
+    await loadScript('https://cdn.jsdelivr.net/npm/vanta@0.5.24/dist/vanta.' + name + '.min.js')
+  }
 }
 
 export function initBirds(el, isDark) {
@@ -30,7 +31,7 @@ export function initBirds(el, isDark) {
     color2: isDark ? 0x8B6B3A : 0xB45309,
     birdSize: 1.1, wingSpan: 26,
     speedLimit: 3.5, separation: 58, alignment: 50, cohesion: 50,
-    quantity: 1, scale: 1.0, scaleMobile: 0.85,
+    quantity: 2, scale: 1.0, scaleMobile: 0.85,
   })
 }
 
@@ -52,7 +53,7 @@ export function initNet(el, isDark) {
     mouseControls: true, touchControls: true,
     color: isDark ? 0xD97706 : 0x92400E,
     backgroundColor: isDark ? 0x160E02 : 0xFFFDF2,
-    points: 8, maxDistance: 22, spacing: 17,
+    points: 7, maxDistance: 20, spacing: 19,
     showDots: true,
   })
 }

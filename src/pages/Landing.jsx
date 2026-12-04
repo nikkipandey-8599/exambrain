@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowRight, ChevronDown } from 'lucide-react'
+import { ArrowRight, ChevronDown, BookOpen, Layers, PenLine, CalendarDays, FileText } from 'lucide-react'
 import { loadVanta, initBirds } from '../utils/vanta'
 
 function useInView(threshold = 0.1) {
@@ -120,7 +120,7 @@ const t = T.en
 
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    loadVanta().then(() => {
+    loadVanta('birds').then(() => {
       if (heroRef.current && !vantaEffect.current) {
         vantaEffect.current = initBirds(heroRef.current, isDark)
       }
@@ -160,7 +160,7 @@ const t = T.en
 
       {/* HERO with Vanta birds */}
       <section ref={heroRef} style={{ position: 'relative', overflow: 'hidden', minHeight: 460, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <div style={{ position: 'absolute', inset: 0, background: 'rgba(255,253,242,0.88)', zIndex: 0 }} />
+        <div style={{ position: 'absolute', inset: 0, background: 'rgba(255,253,242,0.66)', zIndex: 0 }} />
         <div style={{ position: 'relative', zIndex: 1, textAlign: 'center', padding: '3.5rem 1.5rem', maxWidth: 940 }}>
           <p style={{ ...lbl, display: 'inline-block', background: 'rgba(255,253,242,0.8)', padding: '3px 12px', borderRadius: 99, backdropFilter: 'blur(4px)', marginBottom: '1.5rem' }}>
             {t.tag}
@@ -236,7 +236,7 @@ const t = T.en
               }}>
                 <p style={{ fontSize: '2.8rem', fontWeight: 800, color: C.accent, lineHeight: 1, marginBottom: 14, fontFamily: 'system-ui' }}>{s.n}</p>
                 <p style={{ fontSize: '1rem', fontWeight: 700, color: C.brown, marginBottom: 8, fontFamily: 'Georgia,serif' }}>{s.t}</p>
-                <p style={{ fontSize: '0.87rem', color: C.brownM, lineHeight: 1.7, fontFamily: 'system-ui' }}>{s.d}</p>
+                <p style={{ fontSize: '0.95rem', color: C.brownM, lineHeight: 1.7, fontFamily: 'system-ui' }}>{s.d}</p>
               </div>
             </FadeIn>
           ))}
@@ -267,7 +267,7 @@ const t = T.en
               >
                 <span style={{ fontSize: '1.2rem', color: C.accentL, display: 'block', marginBottom: 10, fontFamily: 'system-ui' }}>{f.i}</span>
                 <p style={{ fontSize: '0.92rem', fontWeight: 700, color: C.brown, marginBottom: 6, fontFamily: 'Georgia,serif' }}>{f.t}</p>
-                <p style={{ fontSize: '0.82rem', color: C.brownM, lineHeight: 1.65, fontFamily: 'system-ui' }}>{f.d}</p>
+                <p style={{ fontSize: '0.95rem', color: C.brownM, lineHeight: 1.65, fontFamily: 'system-ui' }}>{f.d}</p>
               </div>
             </FadeIn>
           ))}
@@ -280,8 +280,17 @@ const t = T.en
         <p style={lbl}>FREE STUDY RESOURCES</p>
         <h2 id="study-guides-heading" style={H2}>Study guides for exam preparation.</h2>
         <p style={{ ...sub, marginBottom: '1rem' }}>Practical tips for using notes, quizzes and flashcards more effectively.</p>
-        <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,240px),1fr))', gap:12, marginBottom:'1rem' }}>
-          {[{"href":"/guides/notes-to-mcq.html","label":"How to turn lecture notes into MCQs"},{"href":"/guides/flashcards-from-notes.html","label":"How to make flashcards from your notes"},{"href":"/guides/short-answer-practice.html","label":"How to practise short-answer exam questions"},{"href":"/guides/exam-revision-plan.html","label":"A seven-day exam revision plan"},{"href":"/guides/pdf-to-quiz.html","label":"How to turn a PDF into a practice quiz"}].map(guide => <a key={guide.href} href={guide.href} style={{ background:C.cream2, border:'1px solid '+C.border, borderRadius:12, padding:'1rem', color:C.accent, fontFamily:'system-ui', fontWeight:600 }}>{guide.label}</a>)}
+        <div className="landing-guide-grid">
+          {[
+            {href:'/guides/notes-to-mcq.html',category:"Active recall",Icon:BookOpen,label:"How to turn lecture notes into MCQs",desc:"Create practice questions and identify weak topics."},
+            {href:'/guides/flashcards-from-notes.html',category:"Memory",Icon:Layers,label:"How to make flashcards from your notes",desc:"Recall definitions and concepts with focused cards."},
+            {href:'/guides/short-answer-practice.html',category:"Written practice",Icon:PenLine,label:"How to practise short-answer exam questions",desc:"Structure answers and review essential points."},
+            {href:'/guides/exam-revision-plan.html',category:"Study planning",Icon:CalendarDays,label:"A seven-day exam revision plan",desc:"Plan a balanced week of focused revision.",featured:true},
+            {href:'/guides/pdf-to-quiz.html',category:"Study materials",Icon:FileText,label:"How to turn a PDF into a practice quiz",desc:"Prepare useful notes and build practice questions."}
+          ].map(({href,category,Icon,label,desc,featured}) => <a key={href} href={href} className={'landing-guide-card'+(featured?' landing-guide-featured':'')}>
+            <span className="landing-guide-icon"><Icon size={22}/></span><span className="landing-guide-category">{category}</span><h3>{label}</h3><p>{desc}</p><span className="landing-guide-link">Read guide <ArrowRight size={16}/></span>
+          </a>)}
+          <a href="/tools.html" className="landing-guide-card"><span className="landing-guide-icon"><CalendarDays size={22}/></span><span className="landing-guide-category">Independent tools</span><h3>Build a daily study routine</h3><p>Focus timer, revision planner and local notes analysis.</p><span className="landing-guide-link">Explore tools <ArrowRight size={16}/></span></a>
         </div>
         <a href="/guides/index.html" style={{color:C.accent,fontFamily:'system-ui'}}>Explore all study guides →</a>
       </section>

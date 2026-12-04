@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import useExamStore from '../store/examStore'
 import { localDateKey, studyKey } from '../hooks/useStreak'
 import { Trash2, RefreshCw, BookOpen, CreditCard } from 'lucide-react'
 import { cloudDeleteSession } from '../services/supabase'
@@ -100,6 +101,18 @@ export default function History({ setScreen, user }) {
   }
   useEffect(() => { load() }, [])
 
+  function resumeSession(session, screen) {
+    const store = useExamStore.getState()
+    if (store.isGenerating) { showToast.info('Wait for the current generation to finish.'); return }
+    if (!session?.examContent || !Array.isArray(session.examContent.quiz) || !session.examContent.quiz.length || !Array.isArray(session.examContent.flashcards)) { showToast.error('This saved session has no usable study kit.'); return }
+    if (store.answers.length && !window.confirm('Start a fresh practice attempt? Unsaved answers in the current attempt will be cleared.')) return
+    store.resetAll()
+    store.setSessionId(session.id)
+    store.setNotes(typeof session.notes === 'string' ? session.notes : '')
+    store.setExamContent(session.examContent)
+    setScreen(screen)
+  }
+
   async function handleDelete(id) {
     try {
       if (typeof id !== 'string') throw new Error('Legacy record requires review')
@@ -181,6 +194,10 @@ export default function History({ setScreen, user }) {
                   <button onClick={() => handleDelete(session.id)} className="btn-ghost" style={{ padding: '0.35rem', marginLeft: 8, flexShrink: 0 }}>
                     <Trash2 size={14} color="var(--danger)" />
                   </button>
+                </div>
+                <div style={{display:'flex',gap:8,flexWrap:'wrap',marginBottom:12}}>
+                  <button className="btn-primary" style={{width:'auto',padding:'.55rem .9rem'}} disabled={!session.examContent?.quiz?.length} onClick={()=>resumeSession(session,'quiz')}>Practise again</button>
+                  <button className="btn-secondary" style={{width:'auto',padding:'.55rem .9rem'}} disabled={!session.examContent?.flashcards?.length} onClick={()=>resumeSession(session,'flashcards')}>Review cards</button>
                 </div>
                 <div style={{ display: 'flex', gap: 6 }}>
                   <span className="badge" style={{ background: 'var(--bg-secondary)', color: 'var(--text-secondary)' }}>

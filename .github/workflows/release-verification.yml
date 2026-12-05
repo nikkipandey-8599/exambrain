@@ -52,5 +52,8 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f tests/sql/bootstrap.sql
           psql -v ON_ERROR_STOP=1 -f docs/sql/optional-daily-activity.sql
           psql -v ON_ERROR_STOP=1 -f docs/sql/product-email-preferences.sql
+          psql -v ON_ERROR_STOP=1 -f docs/sql/admin-overview.sql
       - name: Verify access policies
-        run: psql -v ON_ERROR_STOP=1 -f tests/sql/preferences-rls.sql
+        run: |
+          psql -v ON_ERROR_STOP=1 -f tests/sql/preferences-rls.sql
+          psql -v ON_ERROR_STOP=1 -f tests/sql/admin-overview.sql

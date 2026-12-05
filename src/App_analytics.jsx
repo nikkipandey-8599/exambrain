@@ -125,7 +125,7 @@ function AppContent() {
             onSettings={() => navigate('settings')}
           /></div>
           <div className="study-content">
-          <InstallBanner />
+          <InstallBanner hidden={screen === 'admin-feedback' || screen === 'settings'} />
           <BadgeToast badge={newBadge} />
           {showOnboarding && <Onboarding onDone={() => setShowOnboarding(false)} />}
           {showSyncBanner && <SyncBanner user={user} onMigrate={() => setShowSyncBanner(false)} />}

@@ -1,0 +1,6 @@
+# Pre-merge audit
+- Prior commit 2c15867: push and PR release verification succeeded. New fixes require another CI run.
+- Fixed weak-only retry replacing full kit; full retake restores original; weak attempts no longer overwrite full-session results. Added short-answer section continuation and short-only scoring, cleared pending choices when switching questions, corrected wrong vs unanswered counts. Added regression tests.
+- Guarded navigation and reset during generation, added error feedback for exports, wrapped PDF summary/title and topic labels, exposed analytics settings in the workspace, reduced sensitive analytics risk, and checked confirmed admin identity for review replies.
+- Updated README in its existing structure, actual MIT LICENSE, environment example. No design or logo replacement.
+- Still verify real authenticated Supabase activity/email endpoints and cron, Vercel administrator env and current provider keys, OAuth/reset on preview, actual browser/PWA and share/PDF tests. GA enhanced measurement and privacy/marketing disclosures must be reviewed in the account. SQL CI uses synthetic claims and cannot verify hosted PostgREST behavior. No migrations, email sends or production merge in this batch. Fresh-install base tables still need separate setup.

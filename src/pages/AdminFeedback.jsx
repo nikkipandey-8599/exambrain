@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { RefreshCw, MessageSquareText } from 'lucide-react'
+import AdminActivity from '../components/AdminActivity'
 import { supabase } from '../services/supabase'
 import { showToast } from '../components/Toast'
 
@@ -111,6 +112,7 @@ export default function AdminFeedback({ user }) {
         </button>
       </div>
 
+      <AdminActivity />
       <div style={{
         display: 'grid',
         gridTemplateColumns: 'repeat(3, 1fr)',

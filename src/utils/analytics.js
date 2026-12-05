@@ -5,8 +5,8 @@
 const fired = new Set() // prevents duplicate events per session
 
 function gtag(...args) {
-  if (typeof window === 'undefined') return
-  if (typeof window.gtag === 'function') {
+  if (typeof window === 'undefined' || location.pathname.startsWith('/reset-password') || /(?:access_token|refresh_token|type=recovery|code=)/i.test(location.hash+location.search)) return
+  if (window['ga-disable-G-35EWS7SKY4'] === false && typeof window.gtag === 'function') {
     window.gtag(...args)
   }
 }
@@ -23,9 +23,12 @@ function track(eventName, params = {}, dedupeKey = null) {
       if (fired.has(dedupeKey)) return
       fired.add(dedupeKey)
     }
+    const { topic, event_label, ...safeParams } = params
     gtag('event', eventName, {
       event_category: 'ExamBrain',
-      ...params
+      ...safeParams,
+      page_location: window.location.origin + window.location.pathname,
+      page_referrer: ''
     })
   } catch (e) {
     // Never break the app due to analytics

@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <meta name="google-adsense-account" content="ca-pub-2176504601942554" />
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 
@@ -9,14 +10,14 @@
 
   <meta
     name="description"
-    content="Turn your lecture notes into AI-generated MCQs, flashcards, quizzes and score reports in seconds. Free AI study assistant PWA — works offline, installs on your phone."
+    content="Turn your lecture notes into AI-generated MCQs, flashcards, quizzes and score reports in seconds. Free installable AI study assistant with local study storage. AI generation requires internet."
   />
 
   <meta name="keywords" content="AI exam prep, study app, flashcards, MCQ generator, notes to quiz, exam preparation, free study tool, PWA" />
   <meta name="author" content="Nikki Pandey" />
   <meta name="application-name" content="ExamBrain" />
   <meta name="robots" content="index, follow" />
-  <link rel="canonical" href="https://exambrain.me" />
+  <link rel="canonical" href="https://exambrain.me/" />
 
   <!-- Theme -->
   <meta name="theme-color" content="#92400E">
@@ -27,11 +28,11 @@
 
   <!-- Open Graph -->
   <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://exambrain.me" />
+  <meta property="og:url" content="https://exambrain.me/" />
   <meta property="og:title" content="ExamBrain: AI Study Assistant for Exams, MCQs & Flashcards" />
   <meta
     property="og:description"
-    content="Turn your lecture notes into AI-generated MCQs, flashcards, quizzes and score reports in seconds. Free AI-powered exam prep PWA. Works on phone, works offline."
+    content="Turn your lecture notes into AI-generated MCQs, flashcards, quizzes and score reports in seconds. Free installable AI exam prep app. AI generation requires internet."
   />
   <meta property="og:image" content="https://exambrain.me/og-image.jpeg" />
   <meta property="og:image:width" content="1200" />
@@ -46,7 +47,7 @@
   <meta name="twitter:title" content="ExamBrain: AI Study Assistant for Exams, MCQs & Flashcards" />
   <meta
     name="twitter:description"
-    content="Turn your lecture notes into AI-generated MCQs, flashcards, quizzes and score reports instantly. Free PWA, works offline."
+    content="Turn your lecture notes into AI-generated MCQs, flashcards, quizzes and score reports instantly. Free installable study app. AI generation requires internet."
   />
   <meta name="twitter:image" content="https://exambrain.me/og-image.jpeg" />
 
@@ -66,89 +67,45 @@
 
   <!-- Structured Data -->
   <script type="application/ld+json">
-  {
-    "@context":"https://schema.org",
-    "@graph":[
-      {
-        "@type":"WebApplication",
-        "name":"ExamBrain",
-        "url":"https://exambrain.me",
-        "description":"AI-powered exam prep PWA that converts lecture notes into MCQs, flashcards, quizzes and score reports.",
-        "applicationCategory":"EducationalApplication",
-        "operatingSystem":"Web, Android, iOS",
-        "offers":{
-          "@type":"Offer",
-          "price":"0",
-          "priceCurrency":"USD"
-        },
-        "featureList":[
-          "AI-powered quizzes",
-          "MCQ generation",
-          "Flashcards",
-          "Short answer grading",
-          "Score reports",
-          "Offline support",
-          "PWA installable"
-        ],
-        "author":{
-          "@type":"Person",
-          "name":"Nikki Pandey"
-        }
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "ExamBrain",
+      "url": "https://exambrain.me/",
+      "description": "AI-powered exam prep PWA that converts lecture notes into MCQs, flashcards, quizzes and score reports.",
+      "applicationCategory": "EducationalApplication",
+      "operatingSystem": "Web, Android, iOS",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
       },
-      {
-        "@type":"FAQPage",
-        "mainEntity":[
-          {
-            "@type":"Question",
-            "name":"Is ExamBrain free?",
-            "acceptedAnswer":{
-              "@type":"Answer",
-              "text":"Yes. ExamBrain is completely free to use with no signup required."
-            }
-          },
-          {
-            "@type":"Question",
-            "name":"What can ExamBrain generate from my notes?",
-            "acceptedAnswer":{
-              "@type":"Answer",
-              "text":"ExamBrain converts your lecture notes into AI-generated multiple-choice questions, flashcards, short-answer questions and detailed score reports."
-            }
-          },
-          {
-            "@type":"Question",
-            "name":"Can I use ExamBrain on my phone?",
-            "acceptedAnswer":{
-              "@type":"Answer",
-              "text":"Yes. ExamBrain is a Progressive Web App (PWA) that can be installed on Android and iOS directly from your browser, with no App Store required."
-            }
-          },
-          {
-            "@type":"Question",
-            "name":"Does ExamBrain work offline?",
-            "acceptedAnswer":{
-              "@type":"Answer",
-              "text":"Yes. After your first visit, ExamBrain works fully offline using a service worker and IndexedDB storage."
-            }
-          }
-        ]
+      "featureList": [
+        "AI-powered quizzes",
+        "MCQ generation",
+        "Flashcards",
+        "Short answer grading",
+        "Score reports",
+        "Local study storage",
+        "PWA installable"
+      ],
+      "author": {
+        "@type": "Person",
+        "name": "Nikki Pandey"
       }
-    ]
-  }
+    }
+  ]
+}
   </script>
 
-  <!-- Google Analytics -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-35EWS7SKY4"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-    gtag('config', 'G-35EWS7SKY4');
-  </script>
-
+  <!-- Optional analytics loads only after consent. -->
 </head>
 
 <body>
   <div id="root"></div>
+  <noscript><main><h1>ExamBrain — AI exam preparation</h1><p>Generate practice questions and flashcards from your notes. JavaScript is required for the study app.</p><a href="/guides/index.html">Read free study guides</a></main></noscript>
   <script type="module" src="/src/main.jsx"></script>
 </body>
 </html>

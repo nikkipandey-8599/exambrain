@@ -10,7 +10,7 @@ function Logo() {
   )
 }
 
-export default function Header({ streak, onGoHome, user, onSignOut, onShowAuth }) {
+export default function Header({ streak, onGoHome, user, onSignOut, onShowAuth, onSettings }) {
   return (
     <header style={{
       position: 'sticky', top: 0, zIndex: 100,
@@ -43,7 +43,7 @@ export default function Header({ streak, onGoHome, user, onSignOut, onShowAuth }
             <span style={{ fontSize: '0.76rem', fontWeight: 700, color: 'var(--brand-500)', fontFamily: 'system-ui' }}>{streak}</span>
           </div>
         )}
-        <UserMenu user={user} onSignOut={onSignOut} onShowAuth={onShowAuth} />
+        <UserMenu user={user} onSignOut={onSignOut} onShowAuth={onShowAuth} onSettings={onSettings} />
       </div>
     </header>
   )

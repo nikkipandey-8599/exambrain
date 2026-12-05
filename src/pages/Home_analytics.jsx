@@ -1,5 +1,6 @@
+import DailyRevision from '../components/DailyRevision'
 import GenerationFeedback from '../components/GenerationFeedback'
-import { useState, useRef } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import { Upload, X, ChevronDown, ChevronUp, Zap, BookOpen } from 'lucide-react'
 import useExamStore from '../store/examStore'
 import { generateExamContent } from '../services/gemini'
@@ -38,6 +39,8 @@ export default function Home({ setScreen, user }) {
   const [parsing, setParsing] = useState(false)
   const [justGenerated, setJustGenerated] = useState(false)
   const fileRef = useRef()
+  const mounted = useRef(false)
+  useEffect(() => { mounted.current = true; return () => { mounted.current = false } }, [])
   const generateTrackedRef = useRef(false) // prevent double-fire
 
   const charCount = notes.length
@@ -46,7 +49,7 @@ export default function Home({ setScreen, user }) {
   const canGenerate = charCount >= MIN_CHARS && !overLimit && !isGenerating && !parsing
 
   async function handleFile(file) {
-    if (!file) return
+    if (!file || parsing || useExamStore.getState().isGenerating) return
     setGenerateError(null)
     setParsing(true)
     const ext = file.name.split('.').pop().toLowerCase()
@@ -55,17 +58,20 @@ export default function Home({ setScreen, user }) {
     showToast.info(isImage ? 'Reading image with OCR…' : `Parsing ${file.name}…`)
     try {
       const text = await parseFile(file)
+      if (!mounted.current) return
       setNotes(text.slice(0, MAX_CHARS))
       trackFileUploaded(ext, sizeMB)          // track file upload
       trackNotesSubmitted(text.length, 'file') // track notes submitted via file
       showToast.success(`Loaded ${file.name}${text.length > MAX_CHARS ? ' (truncated)' : ''}`)
     } catch (e) {
+      if (!mounted.current) return
       showToast.error(e.message || 'Could not read file')
       setGenerateError(e.message)
     } finally { setParsing(false) }
   }
 
   async function handleGenerate() {
+  if(useExamStore.getState().isGenerating) return
   setGenerateError(null)
   setJustGenerated(false)
   generateTrackedRef.current = false
@@ -79,12 +85,18 @@ export default function Home({ setScreen, user }) {
     try {
       const content = await generateExamContent(notes)
       clearInterval(iv)
+      if (!mounted.current) return
       setStagePct(100); setStageLabel('Done!')
       await new Promise(r => setTimeout(r, 300))
-      const sid = await saveSession({ topic: content.topic, summary: content.summary })
-      await saveNote(sid, notes)
+      if (!mounted.current) return
+      const sid = await saveSession(user.id, { topic: content.topic, summary: content.summary, examContent: content, notes, mcqCount: content.quiz.length, cardCount: content.flashcards.length })
+      await saveNote(user.id, sid, notes)
+      if (!mounted.current) return
+      useExamStore.getState().retakeFullQuiz()
+      useExamStore.getState().resetFlashcards()
       setExamContent(content)
       setSessionId(sid)
+      window.dispatchEvent(new Event('exambrain-history-updated'))
       setJustGenerated(true)
 
       // Track generation events — once per generation
@@ -102,16 +114,16 @@ export default function Home({ setScreen, user }) {
       }
       showToast.success(`Ready — ${content.quiz?.length} questions on "${content.topic}"`)
     } catch (e) {
-      clearInterval(iv); setStagePct(0)
+      clearInterval(iv); if (!mounted.current) return; setStagePct(0)
       const msg = e.message?.includes('key') ? 'API key error — check Vercel env vars' : e.message || 'Something went wrong'
       setGenerateError(msg)
       // 401 / 429 / 503 messages are written for users, so show them directly in the toast
       showToast.error([401, 429, 503].includes(e.status) ? msg : 'Generation failed')
-    } finally { setGenerating(false) }
+    } finally { clearInterval(iv); if (mounted.current) setGenerating(false) }
   }
 
   return (
-    <div className="page animate-fadeIn">
+    <div className="page home-dashboard animate-fadeIn">
 
       {showLibrary && (
         <SubjectLibrary
@@ -135,7 +147,7 @@ export default function Home({ setScreen, user }) {
             </div>
             <div style={{ display: 'flex', gap: 6 }}>
               <NotesEditor notes={notes} />
-              <button onClick={resetAll} style={{ fontSize: '0.75rem', color: 'var(--text-muted)', background: 'none', border: '1px solid var(--border-strong)', borderRadius: 8, padding: '4px 10px', cursor: 'pointer', fontFamily: 'system-ui' }}>New</button>
+              <button onClick={resetAll} disabled={isGenerating} style={{ fontSize: '0.75rem', color: 'var(--text-muted)', background: 'none', border: '1px solid var(--border-strong)', borderRadius: 8, padding: '4px 10px', cursor: 'pointer', fontFamily: 'system-ui' }}>New</button>
             </div>
           </div>
           <div style={{ display: 'flex', gap: 8 }}>
@@ -153,27 +165,35 @@ export default function Home({ setScreen, user }) {
         </div>
       )}
 
-      {/* Hero strip */}
+      {/* Workspace introduction */}
       {!examContent && (
-        <div style={{ background: 'var(--bg-card)', borderBottom: '1px solid var(--border)', padding: '2rem 1.25rem 1.5rem', position: 'relative', overflow: 'hidden' }}>
-          <div style={{ position: 'absolute', top: -40, right: -40, width: 160, height: 160, borderRadius: '50%', background: 'rgba(146,64,14,0.06)', pointerEvents: 'none' }} />
-          <div style={{ position: 'absolute', bottom: -20, right: 40, width: 80, height: 80, borderRadius: '50%', background: 'rgba(146,64,14,0.05)', pointerEvents: 'none' }} />
-          <h1 style={{ fontSize: '1.55rem', fontWeight: 700, color: 'var(--text-primary)', fontFamily: 'Georgia, serif', marginBottom: 6, lineHeight: 1.2, position: 'relative' }}>Study Smarter.</h1>
+        <div className="workspace-intro">
+          <h1 style={{ fontSize: '1.55rem', fontWeight: 700, color: 'var(--text-primary)', fontFamily: 'Georgia, serif', marginBottom: 6, lineHeight: 1.2, position: 'relative' }}>Your study workspace</h1>
           <p style={{ color: 'var(--text-muted)', fontSize: '0.88rem', lineHeight: 1.6, maxWidth: 300, fontFamily: 'system-ui', position: 'relative' }}>
-            Paste your notes and get a complete exam toolkit — quizzes, flashcards, score report.
+            Turn your study materials into a personalized practice kit.
           </p>
         </div>
       )}
 
+      {!examContent && <section className="card workspace-start">
+        <h3 style={{fontSize:'1.1rem'}}>Start here</h3>
+        <p style={{fontSize:'.95rem',color:'var(--text-secondary)',margin:'.5rem 0 1rem'}}>Add notes → generate a study kit → practise and view your results.</p>
+        <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
+          <button className="btn-secondary" style={{width:'auto'}} disabled={isGenerating||parsing} onClick={()=>{setNotes(SAMPLE_NOTES);setGenerateError(null)}}>Load example notes</button>
+          <button className="btn-secondary" style={{width:'auto'}} onClick={()=>setScreen('history')}>Study history</button>
+          <a href="/tools.html" className="btn-secondary" style={{width:'auto',textDecoration:'none'}}>Free study tools</a>
+        </div>
+      </section>}
+      <DailyRevision key={user.id} user={user} setScreen={setScreen} />
       {/* Stats row */}
       {!examContent && (
-        <div className="stagger" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 1, borderBottom: '1px solid var(--border)' }}>
+        <div className="workspace-stats">
           {[
             { label: '20 MCQs', sub: 'Easy → Hard' },
             { label: '7 Answers', sub: 'AI-graded' },
             { label: '20 Cards', sub: '3D flip' },
           ].map((s, i) => (
-            <div key={s.label} className="animate-slideUp" style={{ padding: '0.9rem 0.5rem', textAlign: 'center', borderRight: i < 2 ? '1px solid var(--border)' : 'none', background: 'var(--bg-card)' }}>
+            <div key={s.label} className="workspace-stat">
               <p style={{ fontSize: '0.88rem', fontWeight: 700, color: 'var(--text-primary)', fontFamily: 'Georgia, serif' }}>{s.label}</p>
               <p style={{ fontSize: '0.65rem', color: 'var(--text-muted)', marginTop: 2, fontFamily: 'system-ui' }}>{s.sub}</p>
             </div>
@@ -181,8 +201,8 @@ export default function Home({ setScreen, user }) {
         </div>
       )}
 
-      <div style={{ padding: '1.25rem' }}>
-
+      <div className="workspace-editor">
+        <div className="workspace-editor-heading"><h2>Create exam prep</h2><p>Upload a file or paste your notes to get started.</p></div>
         {/* Subject Library */}
         <button onClick={() => { setShowLibrary(true); trackSubjectLibraryOpened() }} style={{
           width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between',
@@ -204,10 +224,12 @@ export default function Home({ setScreen, user }) {
 
         {/* Drop zone */}
         <div
+          role="button" tabIndex={parsing ? -1 : 0} aria-label="Upload study material" aria-disabled={parsing}
+          onKeyDown={e => { if (!parsing && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); fileRef.current?.click() } }}
           onDragOver={e => { e.preventDefault(); setDragOver(true) }}
           onDragLeave={() => setDragOver(false)}
           onDrop={e => { e.preventDefault(); setDragOver(false); handleFile(e.dataTransfer.files[0]) }}
-          onClick={() => !parsing && fileRef.current.click()}
+          onClick={e => { if (!parsing && e.target !== fileRef.current) fileRef.current?.click() }}
           style={{
             border: `1.5px dashed ${dragOver ? 'var(--brand-500)' : 'var(--border-strong)'}`,
             borderRadius: 12, padding: '1rem', marginBottom: 10,
@@ -239,13 +261,13 @@ export default function Home({ setScreen, user }) {
 
         {/* Textarea */}
         <div style={{ position: 'relative', marginBottom: 6 }}>
-          <textarea className="input-field" rows={9}
+          <textarea className="input-field workspace-notes" aria-label="Study notes" rows={6}
             value={notes}
             onChange={e => { setNotes(e.target.value.slice(0, MAX_CHARS)); setGenerateError(null) }}
             placeholder="Or paste your lecture notes, textbook content, or study material here…"
           />
           {notes && (
-            <button onClick={() => { setNotes(''); showToast.info('Notes cleared') }} className="btn-ghost" style={{ position: 'absolute', top: 8, right: 8 }}>
+            <button onClick={() => { setNotes(''); showToast.info('Notes cleared') }} aria-label="Clear notes" className="btn-ghost" style={{ position: 'absolute', top: 8, right: 8 }}>
               <X size={14} />
             </button>
           )}
@@ -268,6 +290,7 @@ export default function Home({ setScreen, user }) {
         {generateError && (
           <div className="animate-slideDown" style={{ background: 'rgba(139,26,26,0.07)', border: '1px solid rgba(139,26,26,0.2)', borderRadius: 10, padding: '0.75rem 1rem', marginBottom: '1rem' }}>
             <p style={{ fontSize: '0.85rem', color: 'var(--danger)', fontFamily: 'system-ui' }}>{generateError}</p>
+            <a href="/tools.html" style={{display:'inline-block',marginTop:8,color:'var(--brand-500)'}}>Keep studying with no-AI tools →</a>
           </div>
         )}
 
@@ -354,7 +377,7 @@ export default function Home({ setScreen, user }) {
         margin: '0 0 12px 32px',
       }}
     >
-      Your Quiz, Cards and Report have been generated.
+      Your quiz and flashcards are ready. Complete a quiz to see your report.
     </p>
 
     <div

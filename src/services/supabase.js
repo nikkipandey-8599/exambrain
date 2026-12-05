@@ -81,6 +81,8 @@ export async function cloudGetSessions(userId) {
 }
 
 export async function cloudDeleteSession(userId, localId) {
+  const { error: resultError } = await supabase.from('results').delete().eq('user_id', userId).eq('session_local_id', String(localId))
+  if (resultError) throw resultError
   const { error } = await supabase
     .from('sessions')
     .delete()
@@ -90,7 +92,7 @@ export async function cloudDeleteSession(userId, localId) {
 }
 
 // ── CLOUD RESULTS ─────────────────────────────────────
-export async function cloudSaveResults(userId, sessionLocalId, answers) {
+export async function cloudSaveResults(userId, sessionLocalId, answers, { insertOnly = false } = {}) {
   const { error } = await supabase
     .from('results')
     .upsert({
@@ -98,7 +100,7 @@ export async function cloudSaveResults(userId, sessionLocalId, answers) {
       session_local_id: String(sessionLocalId),
       answers,
       created_at: new Date().toISOString()
-    }, { onConflict: 'user_id,session_local_id' })
+    }, { onConflict: 'user_id,session_local_id', ignoreDuplicates: insertOnly })
   if (error) throw error
 }
 

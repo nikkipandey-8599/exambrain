@@ -1,0 +1,12 @@
+import { useEffect,useState } from 'react'
+import { supabase } from '../services/supabase'
+export default function ActivityPreference({user}) {
+ const key='exambrain-activity:'+user.id
+ const [enabled,setEnabled]=useState(()=>{try{return localStorage.getItem(key)==='yes'}catch{return false}})
+ const [status,setStatus]=useState('')
+ const [clearing,setClearing]=useState(false)
+ useEffect(()=>{if(!enabled)return;let active=true;async function record(){if(document.visibilityState==='hidden'||localStorage.getItem(key)!=='yes')return;const day=new Date().toISOString().slice(0,10);const marker=key+':'+day;try{if(localStorage.getItem(marker))return;const {error}=await supabase.from('daily_account_activity').insert({user_id:user.id,activity_day:day});if(error&&error.code!=='23505')throw error;localStorage.setItem(marker,'1')}catch{if(active)setStatus('Activity reporting is not available right now. Your study tools still work.')}}record();const timer=setInterval(record,600000);return()=>{active=false;clearInterval(timer)}},[enabled,key,user.id])
+ async function clearActivity(){setClearing(true);try{localStorage.setItem(key,'no');setEnabled(false);const {error}=await supabase.from('daily_account_activity').delete().eq('user_id',user.id);if(error)throw error;for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k?.startsWith(key+':'))localStorage.removeItem(k)}setStatus('Saved activity deleted. Reporting is off on this device.')}catch{setStatus('Could not confirm deletion. Please contact support.')}finally{setClearing(false)}}
+ function change(e){const next=e.target.checked;try{localStorage.setItem(key,next?'yes':'no')}catch{}setEnabled(next);setStatus('')}
+ return <section className="card settings-card"><div className="settings-title"><div><h2>Activity sharing</h2><p>Help us understand whether students return to study again.</p></div><span className="settings-state">{enabled?'Allowed':'Off'}</span></div><label className="settings-option"><input type="checkbox" checked={enabled} disabled={clearing} onChange={change}/><span><strong>Share daily activity</strong><small>One account identifier and date per day. No study notes, answers or email in activity records.</small></span></label><p>This choice applies to this browser. You can turn it off at any time.</p><button className="btn-secondary" style={{width:'auto'}} disabled={clearing} onClick={clearActivity}>{clearing?'Deleting…':'Delete my activity records'}</button>{status&&<p className="settings-status" role="status">{status}</p>}</section>
+}

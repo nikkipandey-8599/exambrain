@@ -35,7 +35,7 @@ export default function BottomNav({
     : tabs
 
   return (
-    <nav style={{
+    <nav aria-label="Study navigation" className="study-nav" style={{
       position: 'fixed',
       bottom: 0,
       left: 0,
@@ -60,9 +60,14 @@ export default function BottomNav({
         return (
           <button
             key={id}
-            onClick={() => !locked && setScreen(id)}
+            aria-current={active ? 'page' : undefined}
+            title={locked ? 'Create a study kit first' : label}
+            aria-label={locked ? label + ', create a study kit first' : badge ? `${label}, ${unseenReplies} unread replies` : label}
+            onClick={() => setScreen(id)}
             style={{
               flex: 1,
+              minWidth: 0,
+              minHeight: 48,
               display: 'flex',
               flexDirection: 'column',
               alignItems: 'center',
@@ -75,7 +80,7 @@ export default function BottomNav({
                 : locked
                   ? 'var(--text-muted)'
                   : 'var(--ink-40)',
-              cursor: locked ? 'not-allowed' : 'pointer',
+              cursor: 'pointer',
               borderTop: active
                 ? '2px solid var(--brand-500)'
                 : '2px solid transparent',
@@ -110,7 +115,7 @@ export default function BottomNav({
             </div>
 
             <span style={{
-              fontSize: '0.52rem',
+              fontSize: '0.65rem',
               fontWeight: active ? 700 : 400,
               fontFamily: 'system-ui, sans-serif',
               letterSpacing: '0.02em',

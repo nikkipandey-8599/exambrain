@@ -1,11 +1,11 @@
 import { trackSignIn, trackSignUp } from '../utils/analytics'
 import { useState, useEffect, useRef } from 'react'
+import { loadVanta, initNet } from '../utils/vanta'
 import {
   signInWithGoogle, signInWithGitHub, signInWithDiscord,
   signUpWithEmail, signInWithEmail, resetPassword
 } from '../services/supabase'
 import { showToast } from '../components/Toast'
-import { loadVanta } from '../utils/vanta'
 import { ArrowLeft, Eye, EyeOff } from 'lucide-react'
 
 const C = {
@@ -25,26 +25,13 @@ export default function Auth({ onBack, mandatory = false }) {
   const [showPw, setShowPw] = useState(false)
   const [forgotSent, setForgotSent] = useState(false)
 
-  const vantaRef = useRef(null)
-  const vantaEffect = useRef(null)
-
   const isSignUp = tab === 'signup'
-
+  const netRef = useRef(null)
   useEffect(() => {
-    loadVanta().then(() => {
-      if (vantaRef.current && !vantaEffect.current) {
-        vantaEffect.current = window.VANTA?.NET?.({
-          el: vantaRef.current,
-          THREE: window.THREE,
-          mouseControls: true, touchControls: true,
-          color: 0x92400E,
-          backgroundColor: 0xFFFDF2,
-          points: 9, maxDistance: 22, spacing: 16,
-          showDots: true,
-        })
-      }
-    }).catch(() => {})
-    return () => { if (vantaEffect.current) { vantaEffect.current.destroy(); vantaEffect.current = null } }
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    let active = true, effect
+    loadVanta('net').then(() => { if (active && netRef.current) effect = initNet(netRef.current, false) }).catch(() => {})
+    return () => { active = false; effect?.destroy() }
   }, [])
 
   // Reset email form when switching tabs
@@ -136,30 +123,31 @@ export default function Auth({ onBack, mandatory = false }) {
   }
 
   return (
-    <div ref={vantaRef} style={{
+    <div style={{
       position: 'fixed', inset: 0, zIndex: 200, overflow: 'hidden',
-      background: C.cream, display: 'flex', alignItems: 'center', justifyContent: 'center'
+      background: C.cream, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem'
     }}>
+      <div ref={netRef} aria-hidden="true" style={{position:'absolute',inset:0,opacity:.58,pointerEvents:'none'}} />
       {/* Overlay */}
-      <div style={{ position: 'absolute', inset: 0, background: 'rgba(255,253,242,0.6)', backdropFilter: 'blur(1px)', zIndex: 0 }} />
+      <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(ellipse at center, rgba(255,253,242,.9) 0%, rgba(255,253,242,.25) 55%, transparent 85%)', zIndex: 0 }} />
 
       <div className="animate-scaleIn" style={{
         position: 'relative', zIndex: 1,
         background: C.cream2, border: `1px solid ${C.border}`,
         borderRadius: 20, padding: '2rem 1.75rem',
-        width: '100%', maxWidth: 390,
+        width: '100%', maxWidth: 440,
         boxShadow: '0 24px 64px rgba(44,31,5,0.12)',
         maxHeight: '95vh', overflowY: 'auto',
       }}>
 
         {/* Logo */}
-        <div style={{ textAlign: 'center', marginBottom: '1.5rem' }}>
+        <div style={{ textAlign: 'center', marginBottom: '1rem' }}>
           <img src="/icon-96.png" alt="ExamBrain" width={52} height={52}
             style={{ borderRadius: 14, display: 'block', margin: '0 auto 10px' }} />
-          <h1 style={{ fontSize: '1.35rem', fontWeight: 700, color: C.brown, fontFamily: 'Georgia,serif', marginBottom: 4 }}>
+          <h1 style={{ fontSize: '1.7rem', fontWeight: 700, color: C.brown, fontFamily: 'Georgia,serif', marginBottom: 4 }}>
             {isSignUp ? 'Create an account' : 'Welcome back'}
           </h1>
-          <p style={{ fontSize: '0.83rem', color: C.brownL, fontFamily: 'system-ui', lineHeight: 1.5 }}>
+          <p style={{ fontSize: '0.95rem', color: C.brownL, fontFamily: 'system-ui', lineHeight: 1.5 }}>
             {isSignUp
               ? 'Join ExamBrain and start studying smarter.'
               : 'Sign in to access your sessions and history.'}
@@ -185,32 +173,10 @@ export default function Auth({ onBack, mandatory = false }) {
           ))}
         </div>
 
-        {/* Benefits — only on signup */}
-        {isSignUp && (
-          <div className="animate-slideDown" style={{
-            background: C.cream, border: `1px solid ${C.border}`,
-            borderRadius: 10, padding: '0.9rem', marginBottom: '1.25rem'
-          }}>
-            {[
-              ['Cloud sync', 'Access sessions on any device'],
-              ['Study history', 'Track progress over time'],
-              ['Private & secure', 'Only you see your data'],
-            ].map(([t, d]) => (
-              <div key={t} style={{ display: 'flex', gap: 8, alignItems: 'flex-start', marginBottom: 8 }}>
-                <div style={{ width: 5, height: 5, borderRadius: '50%', background: C.accent, marginTop: 7, flexShrink: 0 }} />
-                <div>
-                  <p style={{ fontSize: '0.82rem', fontWeight: 600, color: C.brown, fontFamily: 'system-ui', marginBottom: 1 }}>{t}</p>
-                  <p style={{ fontSize: '0.74rem', color: C.brownL, fontFamily: 'system-ui' }}>{d}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-
         {/* ── Mode toggle: OAuth ↔ Email ─────────────────── */}
         <div style={{
           display: 'flex', background: C.cream3,
-          borderRadius: 8, padding: 3, marginBottom: '1.25rem',
+          borderRadius: 8, padding: 3, marginBottom: '0.85rem',
           border: `1px solid ${C.border}`
         }}>
           {[['oauth', 'Social Login'], ['email', 'Email & Password']].map(([id, label]) => (
@@ -281,7 +247,7 @@ export default function Auth({ onBack, mandatory = false }) {
               <button onClick={handleDiscord} disabled={!!loading} style={{
                 display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10,
                 padding: '0.82rem', borderRadius: 10, border: `1px solid ${C.border}`,
-                background: '#5865F2', color: '#fff', fontSize: '0.9rem', fontWeight: 600,
+                background: C.accent, color: '#fff', fontSize: '0.9rem', fontWeight: 600,
                 cursor: loading ? 'not-allowed' : 'pointer',
                 opacity: loading && loading !== 'discord' ? 0.45 : 1,
                 transition: 'all 0.18s', fontFamily: 'system-ui',
@@ -429,8 +395,8 @@ export default function Auth({ onBack, mandatory = false }) {
         {/* Terms */}
         <p style={{ textAlign: 'center', marginTop: 10, fontSize: '0.7rem', color: C.brownL, fontFamily: 'system-ui', lineHeight: 1.5 }}>
           By continuing you agree to our{' '}
-          <span style={{ color: C.accent, cursor: 'pointer' }}>Terms</span> and{' '}
-          <span style={{ color: C.accent, cursor: 'pointer' }}>Privacy Policy</span>.
+          <a href="/terms.html" target="_blank" rel="noopener noreferrer" style={{ color: C.accent }}>Terms</a> and{' '}
+          <a href="/privacy.html" target="_blank" rel="noopener noreferrer" style={{ color: C.accent }}>Privacy Policy</a>.
         </p>
 
         {/* Back button */}

@@ -1,12 +1,14 @@
 {
   "name": "exambrain",
   "private": true,
-  "version": "2.0.0",
+  "version": "3.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "node --test tests/*.test.mjs",
+    "dev:full": "node --env-file=.env.local -e \"require('node:child_process').spawn('npx vercel dev',{shell:true,stdio:'inherit'}).on('exit',code=>process.exitCode=code??1)\""
   },
   "dependencies": {
     "@google/generative-ai": "^0.21.0",
@@ -23,8 +25,10 @@
     "zustand": "^4.5.4"
   },
   "devDependencies": {
-    "@vitejs/plugin-react": "^4.3.1",
-    "vite": "^5.4.1",
-    "vite-plugin-pwa": "^0.20.5"
+    "@vitejs/plugin-react": "^6.3.0",
+    "vite": "^8.4.0",
+    "vite-plugin-pwa": "^2.0.0",
+    "workbox-build": "^7.4.1",
+    "workbox-window": "^7.4.1"
   }
 }

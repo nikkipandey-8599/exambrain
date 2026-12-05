@@ -1,5 +1,9 @@
 import { useState, useEffect } from 'react'
+import { removeSessionSchedule, clearReviewSchedule } from '../utils/revisionSchedule.js'
+import useExamStore from '../store/examStore'
+import { localDateKey, studyKey } from '../hooks/useStreak'
 import { Trash2, RefreshCw, BookOpen, CreditCard } from 'lucide-react'
+import { cloudDeleteSession } from '../services/supabase'
 import { getAllSessions, deleteSession, clearAllData } from '../services/db'
 import { getScoreColor, formatDate } from '../utils/helpers'
 import { showToast } from '../components/Toast'
@@ -10,7 +14,7 @@ function StudyHeatmap({ heatmap }) {
   const days = []
   for (let i = 51; i >= 0; i--) {
     const d = new Date(); d.setDate(d.getDate() - i)
-    const key = d.toISOString().split('T')[0]
+    const key = localDateKey(d)
     days.push({ key, count: heatmap[key] || 0 })
   }
   const weeks = []
@@ -18,14 +22,14 @@ function StudyHeatmap({ heatmap }) {
 
   return (
     <div>
-      <p style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-primary)', marginBottom: 10 }}>Study Activity</p>
+      <p style={{ fontSize: '0.95rem', fontWeight: 600, color: 'var(--text-primary)', marginBottom: 10 }}>Study Activity <span style={{ fontWeight: 400, color: 'var(--text-muted)', fontSize: '.8rem' }}>· Last 52 days</span></p>
       <div style={{ display: 'flex', gap: 3, overflowX: 'auto', paddingBottom: 4 }}>
         {weeks.map((week, wi) => (
           <div key={wi} style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
             {week.map(d => (
               <div key={d.key} title={`${d.key}: ${d.count} session${d.count!==1?'s':''}`} style={{
-                width: 11, height: 11, borderRadius: 3, flexShrink: 0,
-                background: d.count === 0 ? 'var(--bg-secondary)' : d.count === 1 ? 'rgba(79,110,247,0.35)' : d.count === 2 ? 'rgba(79,110,247,0.65)' : 'var(--brand-500)',
+                width: 'clamp(12px, 2.2vw, 22px)', height: 'clamp(12px, 2.2vw, 22px)', borderRadius: 3, flexShrink: 0,
+                background: d.count === 0 ? 'var(--bg-secondary)' : d.count === 1 ? 'rgba(146,64,14,0.35)' : d.count === 2 ? 'rgba(146,64,14,0.65)' : 'var(--brand-500)',
                 transition: 'background 0.2s', cursor: 'default'
               }} />
             ))}
@@ -35,7 +39,7 @@ function StudyHeatmap({ heatmap }) {
       <div style={{ display: 'flex', gap: 5, alignItems: 'center', marginTop: 8 }}>
         <span style={{ fontSize: '0.68rem', color: 'var(--text-muted)' }}>Less</span>
         {[0,1,2,3].map(l => (
-          <div key={l} style={{ width: 10, height: 10, borderRadius: 2, background: l===0 ? 'var(--bg-secondary)' : `rgba(79,110,247,${0.2+l*0.27})` }} />
+          <div key={l} style={{ width: 10, height: 10, borderRadius: 2, background: l===0 ? 'var(--bg-secondary)' : `rgba(146,64,14,${0.2+l*0.27})` }} />
         ))}
         <span style={{ fontSize: '0.68rem', color: 'var(--text-muted)' }}>More</span>
       </div>
@@ -80,35 +84,61 @@ function BadgesSection({ badgeIds }) {
   )
 }
 
-export default function History({ setScreen }) {
+export default function History({ setScreen, user }) {
   const [sessions, setSessions] = useState([])
   const [loading, setLoading] = useState(true)
   const [confirmClear, setConfirmClear] = useState(false)
   const [heatmap, setHeatmap] = useState({})
   const [badgeIds, setBadgeIds] = useState([])
-  const streak = parseInt(localStorage.getItem('exambrain-streak') || '0')
+  const streak = parseInt(localStorage.getItem(studyKey(user.id, 'exambrain-streak')) || '0')
 
   async function load() {
     setLoading(true)
-    const s = await getAllSessions()
+    try {
+    const s = await getAllSessions(user.id)
     setSessions(s)
-    setHeatmap(JSON.parse(localStorage.getItem('exambrain-heatmap') || '{}'))
-    setBadgeIds(JSON.parse(localStorage.getItem('exambrain-badges') || '[]'))
-    setLoading(false)
+    setHeatmap(JSON.parse(localStorage.getItem(studyKey(user.id, 'exambrain-heatmap')) || '{}'))
+    setBadgeIds(JSON.parse(localStorage.getItem(studyKey(user.id, 'exambrain-badges')) || '[]'))
+    } catch { showToast.error('Could not load study history. Please try again.') }
+    finally { setLoading(false) }
   }
-  useEffect(() => { load() }, [])
+  useEffect(() => { load(); window.addEventListener('exambrain-history-updated',load); return ()=>window.removeEventListener('exambrain-history-updated',load) }, [user.id])
+
+  function resumeSession(session, screen) {
+    const store = useExamStore.getState()
+    if (store.isGenerating) { showToast.info('Wait for the current generation to finish.'); return }
+    if (!session?.examContent || !Array.isArray(session.examContent.quiz) || !session.examContent.quiz.length || !Array.isArray(session.examContent.flashcards)) { showToast.error('This saved session has no usable study kit.'); return }
+    if (store.answers.length && !window.confirm('Start a fresh practice attempt? Unsaved answers in the current attempt will be cleared.')) return
+    store.resetAll()
+    store.setSessionId(session.id)
+    store.setNotes(typeof session.notes === 'string' ? session.notes : '')
+    store.setExamContent(session.examContent)
+    setScreen(screen)
+  }
 
   async function handleDelete(id) {
-    await deleteSession(id)
-    setSessions(s => s.filter(x => x.id !== id))
-    showToast.success('Session deleted')
+    try {
+      if (typeof id !== 'string') throw new Error('Legacy record requires review')
+      await cloudDeleteSession(user.id, id)
+      await deleteSession(user.id, id)
+      removeSessionSchedule(user.id,id)
+      setSessions(s => s.filter(x => x.id !== id))
+      showToast.success('Session deleted')
+    } catch { showToast.error('Could not delete session safely. Please try again online.') }
   }
 
   async function handleClearAll() {
     if (!confirmClear) { setConfirmClear(true); return }
-    await clearAllData()
-    setSessions([]); setConfirmClear(false)
-    showToast.info('All data cleared')
+    try {
+      for (const session of await getAllSessions(user.id)) {
+        if (typeof session.id !== 'string') throw new Error('Legacy record requires review')
+        await cloudDeleteSession(user.id, session.id)
+        await deleteSession(user.id, session.id)
+      }
+      clearReviewSchedule(user.id)
+      setSessions([]); setConfirmClear(false)
+      showToast.info('Local sessions and matching cloud copies cleared')
+    } catch { showToast.error('Some sessions could not be deleted. Please try again.'); await load() }
   }
 
   if (loading) return (
@@ -170,12 +200,16 @@ export default function History({ setScreen }) {
                     <Trash2 size={14} color="var(--danger)" />
                   </button>
                 </div>
+                <div style={{display:'flex',gap:8,flexWrap:'wrap',marginBottom:12}}>
+                  <button className="btn-primary" style={{width:'auto',padding:'.55rem .9rem'}} disabled={!session.examContent?.quiz?.length} onClick={()=>resumeSession(session,'quiz')}>Practise again</button>
+                  <button className="btn-secondary" style={{width:'auto',padding:'.55rem .9rem'}} disabled={!session.examContent?.flashcards?.length} onClick={()=>resumeSession(session,'flashcards')}>Review cards</button>
+                </div>
                 <div style={{ display: 'flex', gap: 6 }}>
                   <span className="badge" style={{ background: 'var(--bg-secondary)', color: 'var(--text-secondary)' }}>
-                    <BookOpen size={10} style={{ marginRight: 3 }} />{session.mcqCount || 10} MCQs
+                    <BookOpen size={10} style={{ marginRight: 3 }} />{session.mcqCount ?? session.examContent?.quiz?.length ?? '—'} MCQs
                   </span>
                   <span className="badge" style={{ background: 'var(--bg-secondary)', color: 'var(--text-secondary)' }}>
-                    <CreditCard size={10} style={{ marginRight: 3 }} />{session.cardCount || 12} Cards
+                    <CreditCard size={10} style={{ marginRight: 3 }} />{session.cardCount ?? session.examContent?.flashcards?.length ?? '—'} Cards
                   </span>
                 </div>
               </div>

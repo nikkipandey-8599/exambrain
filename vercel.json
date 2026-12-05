@@ -4,8 +4,15 @@
   "outputDirectory": "dist",
   "framework": "vite",
   "functions": {
-    "api/generate.js": { "maxDuration": 120 },
-    "api/ocr.js": { "maxDuration": 30 }
+    "api/generate.js": {
+      "maxDuration": 120
+    },
+    "api/ocr.js": {
+      "maxDuration": 30
+    },
+    "api/admin-activity.js": {
+      "maxDuration": 30
+    }
   },
   "headers": [
     {
@@ -36,6 +43,42 @@
           "value": "camera=(), microphone=(), geolocation=()"
         }
       ]
+    },
+    {
+      "source": "/reset-password",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        }
+      ]
+    },
+    {
+      "source": "/app",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, follow"
+        }
+      ]
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/reset-password",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/app",
+      "destination": "/index.html"
     }
   ]
 }

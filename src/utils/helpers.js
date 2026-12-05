@@ -1,4 +1,4 @@
-import { SCORE_LABELS } from './constants'
+import { SCORE_LABELS } from './constants.js'
 
 export function getScoreLabel(pct) {
   return SCORE_LABELS.find(s => pct >= s.min) || SCORE_LABELS[SCORE_LABELS.length - 1]
@@ -6,13 +6,13 @@ export function getScoreLabel(pct) {
 
 export function getScoreColor(pct) {
   if (pct >= 90) return '#22c55e'
-  if (pct >= 70) return '#4f6ef7'
+  if (pct >= 70) return '#92400E'
   if (pct >= 50) return '#f59e0b'
   return '#ef4444'
 }
 
 export function getTopicAccuracy(answers) {
-  const map = {}
+  const map = Object.create(null)
   answers.forEach(a => {
     const t = a.subtopic || 'General'
     if (!map[t]) map[t] = { correct: 0, total: 0 }

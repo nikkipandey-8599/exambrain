@@ -32,8 +32,11 @@ export default defineConfig({
         ]
       },
       workbox: {
+        cleanupOutdatedCaches: true,
+        navigateFallbackDenylist: [/^\/api(?:\/|$)/, /^\/reset-password(?:\/|$)/, /^\/guides(?:\/|$)/, /^\/(?:privacy|terms|contact|about|tools)\.html$/],
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
         runtimeCaching: [
+          { urlPattern: ({ url, sameOrigin }) => sameOrigin && url.pathname.startsWith('/api/'), handler: 'NetworkOnly' },
           {
             urlPattern: /^https:\/\/api\.groq\.com\/.*/i,
             handler: 'NetworkOnly',

@@ -4,16 +4,16 @@ import { X, Upload, Zap, Trophy, ArrowRight } from 'lucide-react'
 const STEPS = [
   {
     icon: '📄',
-    emoji_bg: 'rgba(79,110,247,0.12)',
+    emoji_bg: 'rgba(146,64,14,0.12)',
     title: 'Paste your notes',
-    desc: 'Upload any lecture notes, textbook section, or study material. Works with .txt and .md files too.',
-    color: '#4f6ef7'
+    desc: 'Paste or upload notes, or try the sample in Notes. Quiz and Cards become available after generation. Reviews and History are always accessible.',
+    color: '#92400E'
   },
   {
     icon: '🤖',
     emoji_bg: 'rgba(34,197,94,0.12)',
     title: 'AI generates your exam prep',
-    desc: 'In seconds you get 10 MCQs, 5 short answer questions, and 12 flashcards — all from your own notes.',
+    desc: 'In seconds you get 20 MCQs, 7 short answer questions, and 20 flashcards — all from your own notes.',
     color: '#22c55e'
   },
   {

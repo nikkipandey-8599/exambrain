@@ -113,6 +113,8 @@ function MCQQuestion({
   const [timeLeft, setTimeLeft] = useState(TIMER_SECONDS)
   const timerRef = useRef()
   const submitted = !!submittedAnswer
+  const mounted = useRef(false)
+  useEffect(() => { mounted.current = true; return () => { mounted.current = false } }, [])
 
   useEffect(() => {
     setShowExplanation(false)
@@ -125,20 +127,18 @@ function MCQQuestion({
     setTimeLeft(TIMER_SECONDS)
     clearInterval(timerRef.current)
 
+    const deadline = Date.now() + TIMER_SECONDS * 1000
     timerRef.current = setInterval(() => {
-      setTimeLeft(t => {
-        if (t <= 1) {
-          clearInterval(timerRef.current)
-          onTimeUp()
-          return 0
-        }
-
-        return t - 1
-      })
-    }, 1000)
+      const seconds = Math.max(0, Math.ceil((deadline - Date.now()) / 1000))
+      setTimeLeft(seconds)
+      if (seconds === 0) {
+        clearInterval(timerRef.current)
+        onTimeUp()
+      }
+    }, 250)
 
     return () => clearInterval(timerRef.current)
-  }, [q.id, timedMode])
+  }, [q.id, timedMode, submitted, onTimeUp])
 
   useEffect(() => {
     if (submitted) clearInterval(timerRef.current)
@@ -224,13 +224,16 @@ function MCQQuestion({
             border = 'var(--border)'
           }
         } else if (opt === pendingSelect) {
-          bg = 'rgba(79,110,247,0.1)'
+          bg = 'rgba(146,64,14,0.1)'
           border = 'var(--brand-500)'
         }
 
         return (
-          <div
+          <button
+            type="button"
             key={opt}
+            aria-pressed={opt === (submitted ? submittedAnswer.selected : pendingSelect)}
+            disabled={submitted}
             className="mcq-option"
             onClick={() => {
               if (!submitted) {
@@ -290,7 +293,7 @@ function MCQQuestion({
                   color="var(--danger)"
                 />
               )}
-          </div>
+          </button>
         )
       })}
 
@@ -405,10 +408,13 @@ function ShortQuestion({
   const [text, setText] = useState('')
   const [grading, setGrading] = useState(false)
   const [gradingError, setGradingError] = useState(false)
+  const mounted = useRef(false)
+  const inFlight = useRef(false)
+  useEffect(() => { mounted.current = true; return () => { mounted.current = false } }, [])
   const submitted = !!submittedAnswer
 
   async function handleSubmit() {
-    if (!text.trim()) return
+    if (!text.trim() || inFlight.current || submitted) return
 
     if (text.trim().length < 10) {
       onGrade({
@@ -424,6 +430,7 @@ function ShortQuestion({
       return
     }
 
+    inFlight.current = true
     setGrading(true)
     setGradingError(false)
 
@@ -435,6 +442,7 @@ function ShortQuestion({
         text
       )
 
+      if (!mounted.current) return
       onGrade({
         id: q.id,
         type: 'short',
@@ -449,12 +457,14 @@ function ShortQuestion({
           : 'error'
       )
     } catch {
+      if (!mounted.current) return
       setGradingError(true)
       showToast.error(
         'Grading failed — try again'
       )
     } finally {
-      setGrading(false)
+      inFlight.current = false
+      if (mounted.current) setGrading(false)
     }
   }
 
@@ -694,6 +704,8 @@ function ShortQuestion({
 export default function Quiz({ setScreen, user }) {
   const {
     examContent,
+    fullExamContent,
+    retakeFullQuiz,
     quizMode,
     setQuizMode,
     currentQuestionIndex,
@@ -708,6 +720,7 @@ export default function Quiz({ setScreen, user }) {
 
   const [pendingSelect, setPendingSelect] = useState(null)
   const [timedMode, setTimedMode] = useState(false)
+  useEffect(() => { setPendingSelect(null) }, [currentQuestionIndex, quizMode, examContent])
 
   const handleTimeUp = useCallback(() => {
     const questions =
@@ -719,6 +732,8 @@ export default function Quiz({ setScreen, user }) {
       questions?.[currentQuestionIndex]
 
     if (!q) return
+    const current = useExamStore.getState()
+    if (current.examContent !== examContent || current.currentQuestionIndex !== currentQuestionIndex || current.quizMode !== quizMode || current.answers.some(a => a.id === q.id)) return
 
     setAnswer({
       id: q.id,
@@ -738,24 +753,10 @@ export default function Quiz({ setScreen, user }) {
     setAnswer
   ])
 
-  if (!examContent) {
-    return (
-      <div className="page">
-        <EmptyState
-          icon="📝"
-          title="No quiz yet"
-          desc="Upload your notes and generate exam prep to get 10 AI-powered quiz questions."
-          action={() => setScreen('home')}
-          actionLabel="Upload Notes →"
-        />
-      </div>
-    )
-  }
-
   const questions =
     quizMode === 'mcq'
-      ? examContent.quiz
-      : examContent.shortAnswer
+      ? examContent?.quiz
+      : examContent?.shortAnswer
 
   const total = questions?.length || 0
   const q = questions?.[currentQuestionIndex]
@@ -775,7 +776,7 @@ export default function Quiz({ setScreen, user }) {
 
   useKeyboard({
     ArrowRight: () => {
-      if (canGoNext) {
+      if (q && canGoNext) {
         if (
           quizMode === 'mcq' &&
           pendingSelect &&
@@ -803,6 +804,20 @@ export default function Quiz({ setScreen, user }) {
       haptic('light')
     }
   })
+
+  if (!examContent) {
+    return (
+      <div className="page">
+        <EmptyState
+          icon="📝"
+          title="No quiz yet"
+          desc="Upload your notes and generate exam prep to get 20 AI-powered quiz questions."
+          action={() => setScreen('home')}
+          actionLabel="Upload Notes →"
+        />
+      </div>
+    )
+  }
 
   // ---------------------------------------------------
   // Quiz complete screen
@@ -878,10 +893,11 @@ export default function Quiz({ setScreen, user }) {
             <button
               className="btn-secondary"
               style={{ width: '100%' }}
-              onClick={resetQuiz}
+              onClick={fullExamContent ? retakeFullQuiz : resetQuiz}
             >
-              Retake Quiz
+              {fullExamContent ? 'Retake Full Quiz' : 'Retake Quiz'}
             </button>
+            {!fullExamContent && <button className="btn-secondary" onClick={()=>setQuizMode(quizMode==='mcq'?'short':'mcq')}>{quizMode==='mcq'?'Practise short answers':'Practise MCQs'}</button>}
           </div>
         </div>
 
@@ -911,7 +927,7 @@ export default function Quiz({ setScreen, user }) {
             'short',
             `Short (${examContent.shortAnswer?.length})`
           ]
-        ].map(([m, l]) => (
+        ].filter(([m])=>!fullExamContent||m==='mcq').map(([m, l]) => (
           <button
             key={m}
             onClick={() => setQuizMode(m)}
@@ -990,6 +1006,7 @@ export default function Quiz({ setScreen, user }) {
               setTimedMode(t => !t)
             }
             aria-label="Toggle timed mode"
+            aria-pressed={timedMode}
             style={{
               width: 44,
               height: 26,
@@ -1062,7 +1079,7 @@ export default function Quiz({ setScreen, user }) {
                 100
               }%`,
               background:
-                'linear-gradient(90deg,var(--brand-500),#818cf8)'
+                'linear-gradient(90deg,var(--brand-500),#B45309)'
             }}
           />
         </div>

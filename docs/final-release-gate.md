@@ -1,0 +1,7 @@
+# Final release gate
+- Account settings moved to the profile menu. Activity component stays mounted while settings are hidden so opted-in visits can still be recorded. Email UI only mounts when settings are opened.
+- Founder section and NotesHub referral links added; no shared login, data transfer or automatic upload is implemented. NotesHub is an independent site.
+- Owner reported previous batch local testing complete; rerun tests/build and verify account menu at phone/tablet/desktop, opt-in and opt-out, founder links and NotesHub. Verify actual deployment status.
+- Live database read-only inspection found 1105 registered users, no activity or email preference tables and no pg_cron extension. Do not claim tracking/email features are operational. Review migration SQL and test on staging; schedule 30-day purge before enabling activity. Configure admin UUID server-side and reconcile email opt-outs with Resend before sending.
+- Security advisor flags quota and helpful-vote SECURITY DEFINER RPC grants; verify caller checks and intent before changing permissions. AI usage/vote tables have RLS but no direct policies; confirm this is intentional server/RPC-only access. Leaked password protection disabled; check plan availability.
+- No production merge or email campaign is authorized until final verification, including live settings and privacy policy review. AdSense review follows deployment.

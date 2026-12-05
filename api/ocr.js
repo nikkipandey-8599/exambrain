@@ -4,15 +4,15 @@
 
 import { guard } from './_auth.js'
 
-const MAX_BASE64_CHARS = 6 * 1024 * 1024 // ~4.5MB image; Vercel's request body limit is 4.5MB anyway
+const MAX_BASE64_CHARS = 4 * 1024 * 1024 // Leave room for JSON overhead in the request body
 const TIMEOUT_MS = 25000
 
 export default async function handler(req, res) {
-  if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' })
-
-  // Must be signed in and within rate limits (sends its own error response)
-  const caller = await guard(req, res)
-  if (!caller) return
+  res.setHeader('Cache-Control', 'no-store')
+  if (req.method !== 'POST') {
+    res.setHeader('Allow', 'POST')
+    return res.status(405).json({ error: 'Method not allowed' })
+  }
 
   const apiKey = process.env.GROQ_API_KEY
   if (!apiKey) return res.status(500).json({ error: 'OCR is not configured on the server' })
@@ -27,6 +27,14 @@ export default async function handler(req, res) {
   if (typeof mimeType !== 'string' || !/^image\/(png|jpe?g|webp|gif)$/i.test(mimeType)) {
     return res.status(400).json({ error: 'Unsupported image type' })
   }
+
+  if (base64.length % 4 !== 0 || !/^[A-Za-z0-9+/]+={0,2}$/.test(base64)) {
+    return res.status(400).json({ error: 'Invalid image data' })
+  }
+
+  // Must be signed in and within rate limits (sends its own error response)
+  const caller = await guard(req, res)
+  if (!caller) return
 
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS)
@@ -64,7 +72,7 @@ export default async function handler(req, res) {
     return res.status(200).json({ text })
   } catch (e) {
     // Return error so client falls back to Tesseract
-    return res.status(500).json({ error: e.name === 'AbortError' ? 'OCR timed out' : e.message })
+    return res.status(500).json({ error: e.name === 'AbortError' ? 'OCR timed out' : 'OCR is temporarily unavailable' })
   } finally {
     clearTimeout(timer)
   }

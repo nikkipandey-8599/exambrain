@@ -40,6 +40,9 @@ end $$;
 revoke all on function public.exambrain_record_ai_metrics(jsonb) from public,anon,authenticated;
 grant execute on function public.exambrain_record_ai_metrics(jsonb) to service_role;
 
+-- The report reads only the subscription flag; no subscriber email access needed.
+grant select(subscribed) on public.product_email_preferences to service_role;
+
 create or replace function public.exambrain_admin_overview()
 returns jsonb language sql stable security invoker set search_path='' as $$
 with bounds as (select (now() at time zone 'UTC')::date as d),

@@ -2,6 +2,8 @@
 
 ### AI-powered exam preparation from your own notes
 
+**Version 3.0**
+
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-exambrain.me-92400E?style=for-the-badge)](https://exambrain.me)
 [![React](https://img.shields.io/badge/React-18-61DAFB?style=for-the-badge&logo=react)](https://react.dev)
 [![Vite](https://img.shields.io/badge/Vite-8-646CFF?style=for-the-badge&logo=vite)](https://vite.dev)
@@ -105,7 +107,7 @@ The provider order and model lists can be configured through server environment 
 - Students can rate whether a study kit was helpful, somewhat helpful, or not helpful, and leave an optional comment.
 - Admin-only Feedback dashboard for viewing feedback submissions and rating summaries.
 - Feedback dashboard includes a manual refresh control and displays recent submissions.
-- Optional daily activity reporting for returning users and account-scoped email preferences are implemented; hosted database configuration and live verification are required.
+- Optional daily activity reporting for returning users (30-day retention) and account-scoped email preferences, managed in Account settings. The hosted ExamBrain database has these migrations; other installations must configure them.
 
 ### 11. Progressive Web App
 - Installable on supported Android, iOS, and desktop browsers.
@@ -122,13 +124,12 @@ The provider order and model lists can be configured through server environment 
 - Founder section and referral links to NotesHub.
 
 ### 13. Independent study tools and resources
-- [Study tools](https://exambrain.me/tools.html): focus timer with optional open-tab alerts, exam countdown and revision checklist, calendar reminder export, local notes analysis and source-based fill-in-the-blank practice. Calendar alerts require importing events and enabling notifications; no server email or push delivery is provided.
+- [Study tools](https://exambrain.me/tools.html): 25/50-minute focus timer and 5-minute breaks with optional open-tab alerts; integrated exam countdown, revision checklist and calendar reminders; local notes analysis and source-based fill-in-the-blank practice with clear/reset controls. Calendar alerts require importing events and enabling notifications; no server email or push delivery is provided.
+- Optional locally generated focus sounds (rain-like, deep and white noise), adjustable volume, silent by default. Sound follows the running timer and stops on pause, reset or completion. No streaming, microphone or AI requests.
 - Local keyword extraction, extractive summary and fill-in-the-blank practice using rule-based algorithms, not paid AI APIs.
 - [Study guides](https://exambrain.me/guides/index.html) for active recall, flashcards, written answers and revision planning.
 - Public About, Contact, Privacy and Terms pages.
-- AdSense ownership verification files prepared; advertisements are not active in this release candidate.
-
-> v3.0 release candidate: the links above refer to intended production URLs. Newly added pages and features may not appear on the live site until the release is deployed.
+- Advertising and monetization are postponed; ExamBrain remains on Vercel Hobby for non-commercial use. AdSense verification files are retained but ads are not activated.
 
 ---
 
@@ -148,6 +149,7 @@ The provider order and model lists can be configured through server environment 
 | Serverless API | Vercel Functions |
 | Email notifications | Resend |
 | Local persistence | IndexedDB via idb |
+| Focus audio | Web Audio API (local synthesis) |
 | PDF reports | jsPDF |
 | File parsing | pdf.js, mammoth.js, browser file APIs |
 | PWA | vite-plugin-pwa and Workbox |
@@ -271,8 +273,9 @@ exambrain/
 │   ├── _auth.js                 # Shared Supabase auth and AI quota guard
 │   ├── generate.js              # AI generation and provider fallback
 │   ├── ocr.js                   # Image-to-text API
+│   ├── admin-activity.js       # Admin-only opt-in activity report
 │   └── review-reply.js          # Admin review replies and Resend emails
-├── public/                      # PWA icons, metadata, static assets
+├── public/                      # PWA icons, guides, tools, and local audio synthesis
 ├── src/
 │   ├── components/              # Shared UI, reviews, feedback, navigation
 │   ├── data/                    # Subject Library content
@@ -329,7 +332,8 @@ Availability of installation options depends on the browser and device.
 - AI generation and online AI grading need an internet connection and depend on configured provider availability, quotas, and model limits.
 - Offline grading is a keyword-based fallback; it is not equivalent to AI grading.
 - OCR fallback quality can vary with image clarity and text layout.
-- A brand-new Supabase project needs the base reviews, generation-feedback and AI usage tables in addition to the incremental scripts. Optional activity and email features need migrations and live verification; Resend marketing is not enabled.
+- A brand-new Supabase project needs the base reviews, generation-feedback and AI usage tables in addition to the incremental scripts. Optional activity and email features need migrations for new installations. Resend marketing is not enabled.
+- Calendar reminders require importing events and enabling calendar notifications. Focus sounds and timer alerts require a running browser tab and compatible browser; mobile background playback is not guaranteed.
 
 ---
 

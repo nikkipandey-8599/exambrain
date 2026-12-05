@@ -47,3 +47,15 @@ body{font-size:1.08rem;line-height:1.8}main{padding-top:2rem;padding-bottom:3rem
 .tools-hub .tools-grid>section{overflow-wrap:anywhere}
 @media(max-width:760px){.tools-hub .planner-layout,.tools-hub #focus-tool{grid-template-columns:1fr;gap:1rem}.tools-hub .planner-checklist{border-left:0;border-top:1px solid var(--border);padding-left:0;padding-top:1rem}.tools-hub .tools-grid{grid-template-columns:1fr}}
 @media(max-width:400px){.tools-hub .planner-fields{grid-template-columns:1fr}.tools-hub .task-entry{flex-wrap:wrap}.tools-hub .task-entry input{flex-basis:100%}.tools-hub .task-entry button{width:100%}.tools-hub #reminder-download{width:100%}}
+
+/* Optional focus audio, integrated with the existing timer. */
+.tools-hub .focus-sound{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,.75fr);gap:.7rem 1rem;align-items:center;border-top:1px solid var(--border);padding-top:.85rem}
+.tools-hub .focus-sound h3{font:700 1.1rem Georgia,serif;margin:0 0 .25rem}
+.tools-hub .focus-sound p{margin:0}
+.tools-hub .focus-sound label{font-size:.85rem;margin:0 0 .3rem}
+.tools-hub .focus-sound select{width:100%;min-width:0;min-height:40px;border:1px solid var(--strong);border-radius:9px;background:var(--bg);color:var(--ink);font:inherit;font-size:.9rem;padding:.4rem}
+.tools-hub .focus-sound input[type=range]{width:100%;accent-color:var(--brand);margin:0;min-height:32px}
+.tools-hub .focus-sound output{float:right;font-weight:400;color:var(--brand)}
+.tools-hub #sound-status{grid-column:1/-1}
+@media(max-width:760px){.tools-hub .focus-sound{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.tools-hub .focus-sound>div:first-child{grid-column:1/-1}}
+@media(max-width:400px){.tools-hub .focus-sound{grid-template-columns:1fr}}

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { RefreshCw, MessageSquareText } from 'lucide-react'
 import AdminActivity from '../components/AdminActivity'
 import { supabase } from '../services/supabase'
@@ -16,36 +16,40 @@ export default function AdminFeedback({ user }) {
   const [feedback, setFeedback] = useState([])
   const [loading, setLoading] = useState(true)
   const [refreshing, setRefreshing] = useState(false)
+  const [refreshKey, setRefreshKey] = useState(0)
+  const [lastUpdated, setLastUpdated] = useState(null)
+  const [feedbackError, setFeedbackError] = useState('')
+  const [activityLoading, setActivityLoading] = useState(false)
 
   const isAdmin = user?.email?.toLowerCase() === ADMIN_EMAIL
 
-  const loadFeedback = useCallback(async () => {
-    if (!isAdmin) {
-      setLoading(false)
-      return
-    }
-
-    setRefreshing(true)
-
-    const { data, error } = await supabase
-      .from('generation_feedback')
-      .select('id, user_id, session_topic, rating, comment, created_at')
-      .order('created_at', { ascending: false })
-      .limit(200)
-
-    if (error) {
-      showToast.error('Could not load feedback: ' + error.message)
-    } else {
-      setFeedback(data || [])
-    }
-
-    setLoading(false)
-    setRefreshing(false)
-  }, [isAdmin])
-
   useEffect(() => {
-    loadFeedback()
-  }, [loadFeedback])
+    if (!isAdmin) { setLoading(false); return }
+    const controller = new AbortController()
+    let current = true
+    const timer = setTimeout(() => controller.abort(), 15000)
+    async function load() {
+      setRefreshing(true)
+      setFeedbackError('')
+      try {
+        const { data, error } = await supabase
+          .from('generation_feedback')
+          .select('id, session_topic, rating, comment, created_at')
+          .order('created_at', { ascending: false })
+          .limit(200)
+          .abortSignal(controller.signal)
+        if (error) throw error
+        if (current) { setFeedback(data || []); setLastUpdated(new Date()) }
+      } catch {
+        if (current) { setFeedbackError('Could not refresh feedback. Showing previous results if available.'); showToast.error('Could not refresh feedback. Please retry.') }
+      } finally {
+        clearTimeout(timer)
+        if (current) { setLoading(false); setRefreshing(false) }
+      }
+    }
+    void load()
+    return () => { current = false; clearTimeout(timer); controller.abort() }
+  }, [isAdmin, user?.id, refreshKey])
 
   if (!isAdmin) {
     return (
@@ -87,14 +91,14 @@ export default function AdminFeedback({ user }) {
             fontFamily: 'Georgia, serif',
             fontSize: '1.5rem',
           }}>
-            User Feedback
+            User feedback & activity
           </h1>
         </div>
 
         <button
-          onClick={loadFeedback}
-          disabled={refreshing}
-          aria-label="Refresh feedback"
+          onClick={() => setRefreshKey(key => key + 1)}
+          disabled={refreshing || activityLoading}
+          aria-label="Refresh dashboard"
           style={{
             display: 'flex',
             alignItems: 'center',
@@ -104,15 +108,16 @@ export default function AdminFeedback({ user }) {
             border: '1px solid var(--border-strong)',
             background: 'var(--bg-card)',
             color: 'var(--text-secondary)',
-            cursor: refreshing ? 'wait' : 'pointer',
+            cursor: refreshing || activityLoading ? 'wait' : 'pointer',
           }}
         >
           <RefreshCw size={14} />
-          Refresh
+          {refreshing || activityLoading ? 'Refreshing…' : 'Refresh all'}
         </button>
       </div>
 
-      <AdminActivity />
+      <AdminActivity refreshKey={refreshKey} onLoadingChange={setActivityLoading} />
+      <p role="status" style={{fontSize:'.78rem',color:'var(--text-secondary)',marginBottom:12}}>{refreshing?'Refreshing feedback…':feedbackError|| (lastUpdated?'Feedback updated at '+lastUpdated.toLocaleTimeString('en-IN'):'Feedback not loaded yet.')}</p>
       <div style={{
         display: 'grid',
         gridTemplateColumns: 'repeat(3, 1fr)',

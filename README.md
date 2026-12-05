@@ -371,3 +371,7 @@ ExamBrain is an independently built student project created to make exam prepara
 [![GitHub stars](https://img.shields.io/github/stars/nikkipandey-8599/exambrain?style=social)](https://github.com/nikkipandey-8599/exambrain)
 
 </div>
+
+### Administrator analytics
+
+The administrator dashboard includes registration totals and daily growth, opt-in activity and retention, email subscriber counts, visible review and feedback totals, and aggregate AI request/provider outcomes. Run `docs/sql/admin-overview.sql` for this feature on an existing configured database. AI outcomes are best-effort counts starting with new requests, not historical token usage. The server requires `EXAMBRAIN_ADMIN_USER_ID` and `SUPABASE_SERVICE_ROLE_KEY`; no additional paid service or email sending is enabled.

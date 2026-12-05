@@ -7,6 +7,7 @@
 // Response: { choices: [{ message: { role, content } }], provider, model }
 
 import { guard } from './_auth.js'
+import {buildMetrics,recordMetrics} from './_metrics.js'
 import { validExam, validGrade } from '../src/utils/aiValidation.js'
 
 // vercel.json allows 120 seconds for this function.
@@ -414,7 +415,7 @@ async function runAttempt(
 // ─────────────────────────────────────────────────────
 
 async function raceAttempts(attempts, request, { deadlineAt }) {
-  const failures = []
+  const failures = [], metrics = []
   for (const attempt of attempts) {
     const now = Date.now()
     if (deadlineAt - now < 1000) break
@@ -426,7 +427,8 @@ async function raceAttempts(attempts, request, { deadlineAt }) {
     try {
       const content = await runAttempt(attempt, request, controller.signal)
       console.info('[ExamBrain] AI metric', JSON.stringify({provider:attempt.name, outcome:'success', ms:Date.now()-now}))
-      return { winner: { ...attempt, content }, failures }
+      metrics.push({provider:attempt.name,outcome:'success'})
+      return { winner: { ...attempt, content }, failures, metrics }
     } catch (error) {
       const status = error.status
       if ([401, 402, 403, 429].includes(status)) {
@@ -435,12 +437,13 @@ async function raceAttempts(attempts, request, { deadlineAt }) {
         cooldowns.set(label, Date.now() + 300000)
       }
       console.info('[ExamBrain] AI metric', JSON.stringify({provider:attempt.name, outcome:'failure', status:status || null, ms:Date.now()-now}))
+      metrics.push({provider:attempt.name,outcome:'failure'})
       failures.push(label + ': ' + (status || error.name || 'failed'))
     } finally {
       clearTimeout(timer)
     }
   }
-  return { winner: null, failures }
+  return { winner: null, failures, metrics }
 }
 
 // ─────────────────────────────────────────────────────
@@ -533,7 +536,7 @@ export default async function handler(req, res) {
   const caller = await guard(req, res)
   if (!caller) return
 
-  const { winner, failures } = await raceAttempts(
+  const { winner, failures, metrics } = await raceAttempts(
     attempts,
     request,
     {
@@ -542,6 +545,8 @@ export default async function handler(req, res) {
         startedAt + TOTAL_BUDGET_MS - 1500
     }
   )
+
+  await recordMetrics(buildMetrics(request.kind,!!winner,metrics))
 
   if (winner) {
     console.log('[ExamBrain] AI success:', {

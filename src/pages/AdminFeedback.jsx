@@ -91,7 +91,7 @@ export default function AdminFeedback({ user }) {
             fontFamily: 'Georgia, serif',
             fontSize: '1.5rem',
           }}>
-            User feedback & activity
+            Platform analytics
           </h1>
         </div>
 
@@ -125,9 +125,9 @@ export default function AdminFeedback({ user }) {
         marginBottom: 18,
       }}>
         {[
-          { label: 'Helpful', value: counts.yes },
-          { label: 'Somewhat', value: counts.somewhat },
-          { label: 'Not helpful', value: counts.no },
+          { label: 'Helpful (recent)', value: counts.yes },
+          { label: 'Somewhat (recent)', value: counts.somewhat },
+          { label: 'Not helpful (recent)', value: counts.no },
         ].map(item => (
           <div key={item.label} style={{
             padding: '0.8rem 0.45rem',

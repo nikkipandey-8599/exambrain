@@ -49,7 +49,7 @@ export default function Home({ setScreen, user }) {
   const canGenerate = charCount >= MIN_CHARS && !overLimit && !isGenerating && !parsing
 
   async function handleFile(file) {
-    if (!file) return
+    if (!file || parsing || useExamStore.getState().isGenerating) return
     setGenerateError(null)
     setParsing(true)
     const ext = file.name.split('.').pop().toLowerCase()
@@ -96,6 +96,7 @@ export default function Home({ setScreen, user }) {
       useExamStore.getState().resetFlashcards()
       setExamContent(content)
       setSessionId(sid)
+      window.dispatchEvent(new Event('exambrain-history-updated'))
       setJustGenerated(true)
 
       // Track generation events — once per generation
@@ -174,9 +175,9 @@ export default function Home({ setScreen, user }) {
         </div>
       )}
 
-      {!examContent && <section className="card" style={{margin:'1rem 1rem',padding:'1rem'}}>
+      {!examContent && <section className="card workspace-start">
         <h3 style={{fontSize:'1.1rem'}}>Start here</h3>
-        <p style={{fontSize:'.95rem',color:'var(--text-secondary)',margin:'.5rem 0 1rem'}}>Add notes, then select Generate Exam Prep to unlock Quiz and Cards. Finish a quiz to see your report. Already studied? Revisit your History.</p>
+        <p style={{fontSize:'.95rem',color:'var(--text-secondary)',margin:'.5rem 0 1rem'}}>Add notes → generate a study kit → practise and view your results.</p>
         <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
           <button className="btn-secondary" style={{width:'auto'}} disabled={isGenerating||parsing} onClick={()=>{setNotes(SAMPLE_NOTES);setGenerateError(null)}}>Load example notes</button>
           <button className="btn-secondary" style={{width:'auto'}} onClick={()=>setScreen('history')}>Study history</button>
@@ -376,7 +377,7 @@ export default function Home({ setScreen, user }) {
         margin: '0 0 12px 32px',
       }}
     >
-      Your Quiz, Cards and Report have been generated.
+      Your quiz and flashcards are ready. Complete a quiz to see your report.
     </p>
 
     <div

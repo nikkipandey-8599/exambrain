@@ -127,20 +127,18 @@ function MCQQuestion({
     setTimeLeft(TIMER_SECONDS)
     clearInterval(timerRef.current)
 
+    const deadline = Date.now() + TIMER_SECONDS * 1000
     timerRef.current = setInterval(() => {
-      setTimeLeft(t => {
-        if (t <= 1) {
-          clearInterval(timerRef.current)
-          onTimeUp()
-          return 0
-        }
-
-        return t - 1
-      })
-    }, 1000)
+      const seconds = Math.max(0, Math.ceil((deadline - Date.now()) / 1000))
+      setTimeLeft(seconds)
+      if (seconds === 0) {
+        clearInterval(timerRef.current)
+        onTimeUp()
+      }
+    }, 250)
 
     return () => clearInterval(timerRef.current)
-  }, [q.id, timedMode])
+  }, [q.id, timedMode, submitted, onTimeUp])
 
   useEffect(() => {
     if (submitted) clearInterval(timerRef.current)
@@ -231,8 +229,11 @@ function MCQQuestion({
         }
 
         return (
-          <div
+          <button
+            type="button"
             key={opt}
+            aria-pressed={opt === (submitted ? submittedAnswer.selected : pendingSelect)}
+            disabled={submitted}
             className="mcq-option"
             onClick={() => {
               if (!submitted) {
@@ -292,7 +293,7 @@ function MCQQuestion({
                   color="var(--danger)"
                 />
               )}
-          </div>
+          </button>
         )
       })}
 
@@ -407,10 +408,13 @@ function ShortQuestion({
   const [text, setText] = useState('')
   const [grading, setGrading] = useState(false)
   const [gradingError, setGradingError] = useState(false)
+  const mounted = useRef(false)
+  const inFlight = useRef(false)
+  useEffect(() => { mounted.current = true; return () => { mounted.current = false } }, [])
   const submitted = !!submittedAnswer
 
   async function handleSubmit() {
-    if (!text.trim()) return
+    if (!text.trim() || inFlight.current || submitted) return
 
     if (text.trim().length < 10) {
       onGrade({
@@ -426,6 +430,7 @@ function ShortQuestion({
       return
     }
 
+    inFlight.current = true
     setGrading(true)
     setGradingError(false)
 
@@ -452,12 +457,14 @@ function ShortQuestion({
           : 'error'
       )
     } catch {
+      if (!mounted.current) return
       setGradingError(true)
       showToast.error(
         'Grading failed — try again'
       )
     } finally {
-      setGrading(false)
+      inFlight.current = false
+      if (mounted.current) setGrading(false)
     }
   }
 
@@ -725,6 +732,8 @@ export default function Quiz({ setScreen, user }) {
       questions?.[currentQuestionIndex]
 
     if (!q) return
+    const current = useExamStore.getState()
+    if (current.examContent !== examContent || current.currentQuestionIndex !== currentQuestionIndex || current.quizMode !== quizMode || current.answers.some(a => a.id === q.id)) return
 
     setAnswer({
       id: q.id,
@@ -997,6 +1006,7 @@ export default function Quiz({ setScreen, user }) {
               setTimedMode(t => !t)
             }
             aria-label="Toggle timed mode"
+            aria-pressed={timedMode}
             style={{
               width: 44,
               height: 26,

@@ -13,18 +13,22 @@ export default function Flashcards({ setScreen, user }) {
   const [speaking, setSpeaking] = useState(false)
   const [schedule, setSchedule] = useState(() => readReviewSchedule(user?.id))
   const [ratingMessage, setRatingMessage] = useState('')
+  const [now,setNow] = useState(Date.now)
+  useEffect(() => { const timer=setInterval(()=>setNow(Date.now()),15000); return ()=>clearInterval(timer) }, [])
   useEffect(() => { setRatingMessage('') }, [currentCardIndex, sessionId])
   useEffect(() => { setSchedule(readReviewSchedule(user?.id)) }, [user?.id, sessionId])
 
   useEffect(() => () => window.speechSynthesis?.cancel(), [])
   const cards = shuffledCards || examContent?.flashcards || []
   const card = cards[currentCardIndex]
-  const dueCount = cards.filter(c => isDue(schedule[cardKey(sessionId,c.id)])).length
+  const dueCount = cards.filter(c => isDue(schedule[cardKey(sessionId,c.id)],now)).length
+  const cardDue = !!card && isDue(schedule[cardKey(sessionId,card.id)],now)
   function rate(rating) {
-    if (!user?.id || !sessionId || !card || !isCardFlipped) return
+    if (!user?.id || !sessionId || !card || !isCardFlipped || !cardDue) return
     try {
       const updated = saveReviewRating(user.id, sessionId, card.id, rating)
       setSchedule(updated)
+      setNow(Date.now())
       const due = updated[cardKey(sessionId,card.id)].due
       setRatingMessage('Next review: '+new Date(due).toLocaleString())
     } catch { setRatingMessage('Unable to save revision progress on this device.') }
@@ -124,15 +128,15 @@ export default function Flashcards({ setScreen, user }) {
 
       {/* 3D Flip Card */}
       <div style={{ perspective: '1000px', marginBottom: '1rem', minHeight: 230 }}>
-        <div onClick={handleFlip} style={{
+        <div role="button" tabIndex={0} aria-label={isCardFlipped?'Show question':'Reveal answer'} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();handleFlip()}}} onClick={handleFlip} className="flashcard-flip" style={{
           minHeight: 230, position: 'relative', transformStyle: 'preserve-3d',
           transform: isCardFlipped ? 'rotateY(180deg)' : 'rotateY(0deg)',
           transition: 'transform 0.5s cubic-bezier(0.4,0,0.2,1)',
           cursor: 'pointer'
         }}>
           {/* Front */}
-          <div style={{
-            position: 'absolute', inset: 0, backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden',
+          <div aria-hidden={isCardFlipped} style={{
+            gridArea:'1 / 1', backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden',
             borderRadius: 20, border: `2px solid ${isMastered ? 'var(--success)' : 'var(--border-strong)'}`,
             background: 'var(--bg-card)', display: 'flex', flexDirection: 'column',
             alignItems: 'center', justifyContent: 'center', padding: '1.75rem', transition: 'border-color 0.3s'
@@ -145,8 +149,8 @@ export default function Flashcards({ setScreen, user }) {
             <p style={{ fontSize: '0.73rem', color: 'var(--text-muted)', marginTop: 20 }}>Tap to reveal · Space</p>
           </div>
           {/* Back */}
-          <div style={{
-            position: 'absolute', inset: 0, backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden',
+          <div aria-hidden={!isCardFlipped} style={{
+            gridArea:'1 / 1', backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden',
             transform: 'rotateY(180deg)', borderRadius: 20,
             border: `2px solid ${isMastered ? 'var(--success)' : 'var(--brand-500)'}`,
             background: isMastered ? 'rgba(34,197,94,0.05)' : 'rgba(146,64,14,0.05)',
@@ -191,11 +195,11 @@ export default function Flashcards({ setScreen, user }) {
 
       {user?.id && sessionId && <section className="card revision-rating">
         <div className="revision-heading"><div><h3>Spaced repetition</h3><p>{dueCount} of {cards.length} cards ready for review on this device.</p></div><button className="btn-secondary" disabled={!dueCount} onClick={jumpDue}>Review a due card</button></div>
-        <p>{isCardFlipped ? 'How well did you recall this answer?' : 'Reveal the answer before rating your recall.'}</p>
+        <p>{!cardDue ? 'Already scheduled. You can still practise this card at any time.' : isCardFlipped ? 'How well did you recall this answer?' : 'Reveal the answer before rating your recall.'}</p>
         <div className="revision-actions">
-          <button className="btn-secondary" disabled={!isCardFlipped} onClick={()=>rate('again')}>Again · 10 min</button>
-          <button className="btn-secondary" disabled={!isCardFlipped} onClick={()=>rate('hard')}>Hard · 1 day</button>
-          <button className="btn-primary" disabled={!isCardFlipped} onClick={()=>rate('good')}>Good · longer interval</button>
+          <button className="btn-secondary" disabled={!isCardFlipped||!cardDue} onClick={()=>rate('again')}>Again · 10 min</button>
+          <button className="btn-secondary" disabled={!isCardFlipped||!cardDue} onClick={()=>rate('hard')}>Hard · 1 day</button>
+          <button className="btn-primary" disabled={!isCardFlipped||!cardDue} onClick={()=>rate('good')}>Good · longer interval</button>
         </div>
         {ratingMessage && <p role="status">{ratingMessage}</p>}
       </section>}
@@ -213,7 +217,7 @@ export default function Flashcards({ setScreen, user }) {
 
       {/* Grid */}
       <p style={{ fontSize: '0.73rem', color: 'var(--text-muted)', marginBottom: 8 }}>Jump to card</p>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(6, 1fr)', gap: 6 }}>
+      <div className="flashcard-jump-grid">
         {cards.map((c, i) => (
           <button key={i} onClick={() => { goToCard(i); haptic('light') }} aria-label={`Card ${i+1}`} style={{
             aspectRatio: '1', borderRadius: 8, border: 'none', fontSize: '0.75rem', fontWeight: 600,

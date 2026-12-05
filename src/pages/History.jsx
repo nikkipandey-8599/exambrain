@@ -94,13 +94,15 @@ export default function History({ setScreen, user }) {
 
   async function load() {
     setLoading(true)
+    try {
     const s = await getAllSessions(user.id)
     setSessions(s)
     setHeatmap(JSON.parse(localStorage.getItem(studyKey(user.id, 'exambrain-heatmap')) || '{}'))
     setBadgeIds(JSON.parse(localStorage.getItem(studyKey(user.id, 'exambrain-badges')) || '[]'))
-    setLoading(false)
+    } catch { showToast.error('Could not load study history. Please try again.') }
+    finally { setLoading(false) }
   }
-  useEffect(() => { load() }, [])
+  useEffect(() => { load(); window.addEventListener('exambrain-history-updated',load); return ()=>window.removeEventListener('exambrain-history-updated',load) }, [user.id])
 
   function resumeSession(session, screen) {
     const store = useExamStore.getState()

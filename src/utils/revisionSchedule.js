@@ -15,6 +15,7 @@ export function readReviewSchedule(userId,storage=globalThis.localStorage){
 export function saveReviewRating(userId,sessionId,cardId,rating,storage=globalThis.localStorage,now=Date.now()){
   if(sessionId==null||cardId==null)throw Error('Missing saved card')
   const entries=readReviewSchedule(userId,storage),key=cardKey(sessionId,cardId)
+  if(!isDue(entries[key],now))return entries
   entries[key]=nextReview(entries[key],rating,now);storage.setItem(storageKey(userId),JSON.stringify(entries));return entries
 }
 export function removeSessionSchedule(userId,sessionId,storage=globalThis.localStorage){try{const entries=readReviewSchedule(userId,storage);for(const key of Object.keys(entries)){try{if(JSON.parse(key)[0]===String(sessionId))delete entries[key]}catch{delete entries[key]}}storage.setItem(storageKey(userId),JSON.stringify(entries))}catch{}}

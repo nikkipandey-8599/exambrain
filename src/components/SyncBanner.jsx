@@ -30,8 +30,9 @@ export default function SyncBanner({ user, onMigrate }) {
           if (results.length > 0) await cloudSaveResults(user.id, session.id, results[results.length - 1].answers, { insertOnly: true })
         }
       }
+      window.dispatchEvent(new Event('exambrain-history-updated'))
       setSynced(true)
-      showToast.success(`Uploaded ${count}, restored ${restored} sessions. Reopen History to refresh.`)
+      showToast.success(`Uploaded ${count}, restored ${restored} sessions.`)
       if (onMigrate) onMigrate()
     } catch (e) {
       showToast.error('Sync failed — check connection')

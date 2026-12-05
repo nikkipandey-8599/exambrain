@@ -122,7 +122,7 @@ The provider order and model lists can be configured through server environment 
 - Founder section and referral links to NotesHub.
 
 ### 13. Independent study tools and resources
-- [Study tools](https://exambrain.me/tools.html): sample quiz, focus timer, manual recall cards, exam countdown and revision planner.
+- [Study tools](https://exambrain.me/tools.html): focus timer with optional open-tab alerts, exam countdown and revision checklist, calendar reminder export, local notes analysis and source-based fill-in-the-blank practice. Calendar alerts require importing events and enabling notifications; no server email or push delivery is provided.
 - Local keyword extraction, extractive summary and fill-in-the-blank practice using rule-based algorithms, not paid AI APIs.
 - [Study guides](https://exambrain.me/guides/index.html) for active recall, flashcards, written answers and revision planning.
 - Public About, Contact, Privacy and Terms pages.

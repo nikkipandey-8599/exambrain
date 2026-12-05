@@ -202,8 +202,8 @@ const t = T.en
 
       <section style={{...S,paddingTop:'1.5rem',paddingBottom:'2rem',textAlign:'center'}}>
         <div style={{border:'1px solid '+C.border,borderRadius:18,background:C.cream2,padding:'1.5rem'}}>
-          <p style={lbl}>TRY BEFORE SIGNING UP</p><h2 style={{...H2,fontSize:'clamp(1.5rem,4vw,2rem)'}}>See a real practice example.</h2>
-          <p style={{...sub,margin:'0.6rem auto 1rem'}}>Try an example quiz, flip a sample flashcard or start a focus timer. No account or AI request needed.</p>
+          <p style={lbl}>FREE STUDY TOOLS</p><h2 style={{...H2,fontSize:'clamp(1.5rem,4vw,2rem)'}}>Build a study routine that works.</h2>
+          <p style={{...sub,margin:'0.6rem auto 1rem'}}>Plan your exams, schedule calendar reminders, focus and practise from your own notes. No account or AI request needed.</p>
           <a href="/tools.html" style={{display:'inline-block',background:C.accent,color:'white',padding:'.75rem 1.25rem',borderRadius:9,textDecoration:'none',fontFamily:'system-ui',fontWeight:600}}>Try free study tools →</a>
         </div>
       </section>
